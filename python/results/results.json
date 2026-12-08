@@ -1,0 +1,285 @@
+{
+  "python": "3.13.7",
+  "sympy": "1.14.0",
+  "scan": {
+    "limit": 2000,
+    "triples": 608294,
+    "hits_c_gt_rad": 40,
+    "smith_gt_one": 220,
+    "hits_by_smith": {
+      "1": 20,
+      "2": 12,
+      "3": 2,
+      "4": 3,
+      "5": 1,
+      "6": 1,
+      "9": 1
+    },
+    "max_quality": [
+      1.4265653296335432,
+      [
+        3,
+        125,
+        128,
+        30,
+        1
+      ]
+    ],
+    "smith_power_checks": 442,
+    "matched_pairs_one_hit_per_key": 1,
+    "widest_match": [
+      0.7278365500886844,
+      [
+        5,
+        1024,
+        1029
+      ],
+      [
+        5,
+        16,
+        21
+      ],
+      210,
+      1
+    ]
+  },
+  "lattices": {
+    "small_chain": [
+      {
+        "rank_free": 1,
+        "diagonal": [
+          6
+        ]
+      },
+      {
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          6
+        ]
+      },
+      {
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1
+        ]
+      }
+    ],
+    "unit_free_base": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "base_minors": [
+      4,
+      49
+    ],
+    "primitive_without_one": [
+      {
+        "bound": 10,
+        "rows": 7,
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "bound": 30,
+        "rows": 18,
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "bound": 100,
+        "rows": 29,
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "bound": 300,
+        "rows": 36,
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "bound": 1000,
+        "rows": 39,
+        "rank_free": 0,
+        "diagonal": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "successor_to_100": {
+      "rank_free": 0,
+      "diagonal": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "jets": {
+    "valuations_and_jets": {
+      "own_prime": 587,
+      "other_prime": 1761,
+      "tested_residue_classes": 590
+    },
+    "local_sizes": [
+      12,
+      72
+    ],
+    "joint_size": 864,
+    "collision_mixed_mod_six": [
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "commutator": "-x**2*(x - 1)*(x + 1)*(7*x**2 - 9*x + 8)/72",
+    "commutator_at_2": -3
+  },
+  "norm_certificates": [
+    {
+      "triple": [
+        1,
+        8,
+        9
+      ],
+      "primes": [
+        2,
+        3
+      ],
+      "norm": 2,
+      "w": [
+        1,
+        2
+      ]
+    },
+    {
+      "triple": [
+        1,
+        80,
+        81
+      ],
+      "primes": [
+        2,
+        5,
+        3
+      ],
+      "norm": 4,
+      "w": [
+        3,
+        -3,
+        4
+      ]
+    },
+    {
+      "triple": [
+        1,
+        108,
+        109
+      ],
+      "primes": [
+        2,
+        3,
+        109
+      ],
+      "norm": 108,
+      "w": [
+        -107,
+        108,
+        108
+      ]
+    },
+    {
+      "triple": [
+        1,
+        2400,
+        2401
+      ],
+      "primes": [
+        2,
+        3,
+        5,
+        7
+      ],
+      "norm": 20,
+      "w": [
+        -1,
+        19,
+        19,
+        20
+      ]
+    }
+  ]
+}

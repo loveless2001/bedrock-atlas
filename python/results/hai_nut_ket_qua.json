@@ -1,0 +1,44 @@
+{
+  "permutations": [
+    {
+      "states": 1,
+      "pairs_examined": 1,
+      "passing": 1,
+      "transitive": 1
+    },
+    {
+      "states": 2,
+      "pairs_examined": 4,
+      "passing": 2,
+      "transitive": 1
+    },
+    {
+      "states": 3,
+      "pairs_examined": 36,
+      "passing": 6,
+      "transitive": 2
+    },
+    {
+      "states": 4,
+      "pairs_examined": 576,
+      "passing": 24,
+      "transitive": 6
+    },
+    {
+      "states": 5,
+      "pairs_examined": 14400,
+      "passing": 120,
+      "transitive": 24
+    },
+    {
+      "states": 6,
+      "pairs_examined": 518400,
+      "passing": 720,
+      "transitive": 120
+    }
+  ],
+  "routes_radius_10": {
+    "distinct_endpoints": 61,
+    "sample_ring": 61
+  }
+}

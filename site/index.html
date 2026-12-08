@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bản đồ giả định</title>
+<meta name="claude:search" content="Hành trình tương tác song ngữ Việt và Anh qua các giả định nền của vật lý và của con số. Người xem chọn vai ở ngoài hay ở trong vũ trụ, đi qua năm tầng theo từng cảnh, chạm vào một vật như quả táo của Newton hay con rùa để một câu hỏi và các khái niệm hiện ra, bấm từng khái niệm để xem nó dựa vào gì, rồi xem cả năm tầng và chơi ba trò thử. Nền tối với một đám hạt tự xếp thành vụ nổ, thiên hà, hố đen và bầu trời sao. An interactive bilingual journey through the assumptions under physics and numbers; also called an assumption ledger or dependency map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a descent through strata. One full-screen scene per layer; a particle field behind changes its physics with depth. Single dark world by choice. */
+:root{
+  color-scheme:dark;
+  --paper:#0a0e13; --surface:#131a22; --ink:#e7edf0; --muted:#8a99a3; --line:#27333e; --accent:#f07ab4;
+  --s-debt:#9aa8a1; --s-choice:#e0a941; --s-machine:#4fc48c; --s-paper:#93cf63; --s-inherit:#a999ea;
+  --s-checked:#6fa6f2; --s-conj:#f08a4b; --s-gap:#f2766d; --s-false:#e28f8f;
+  --display:"Bricolage Grotesque","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:3px}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.btn{border:1.5px solid var(--ink);background:rgba(19,26,34,.8);border-radius:999px;padding:9px 20px;font-weight:600;font-size:15px;transition:background .15s,color .15s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.35;cursor:not-allowed;background:none;color:var(--ink)}
+.btn.go{border-color:var(--accent);background:var(--accent);color:var(--paper);padding:12px 28px;font-size:16.5px}
+.btn.go:hover{filter:brightness(1.12);background:var(--accent);color:var(--paper)}
+.btn.ghost{border-color:var(--line);font-weight:500;font-size:14px;padding:7px 14px}
+.btn.warn{border-color:var(--s-gap);color:var(--s-gap)}
+.btn.warn:hover{background:var(--s-gap);color:var(--paper)}
+
+/* ---------- stage ---------- */
+#stage,#over{position:fixed;inset:0}
+#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .6s;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 38%,rgba(4,6,9,.86) 100%)}
+body.obs #stage::after{opacity:1}
+.pane{position:absolute;inset:0;z-index:1;display:none}
+body[data-mode="intro"] #intro,body[data-mode="layer"] #scene{display:flex}
+body[data-mode="over"] #stage{display:none}
+body:not([data-mode="over"]) #over{display:none}
+
+/* intro */
+#intro{flex-direction:column;justify-content:center;gap:clamp(20px,4vh,40px);padding:clamp(20px,5vw,72px);overflow:auto}
+#intro h1{font-size:clamp(40px,7.6vw,104px);font-weight:700;letter-spacing:-.035em;max-width:15ch}
+#intro h1 em{font-style:normal;color:var(--accent)}
+#intro .lede{max-width:58ch;color:var(--muted);font-size:17px}
+.choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:900px}
+.choice{text-align:left;background:rgba(19,26,34,.78);border:1.5px solid var(--line);border-radius:6px;padding:22px;display:grid;gap:8px;transition:border-color .2s,transform .2s}
+.choice:hover{border-color:var(--accent);transform:translateY(-3px)}
+.choice .mono{color:var(--accent)}
+.choice h2{font-size:28px;font-weight:700}
+.choice p{color:var(--muted);font-size:15px}
+
+/* scene */
+#scene{flex-direction:column;padding:16px clamp(16px,3vw,36px) 18px;gap:12px}
+.hud-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#where{color:var(--muted)}
+#where b{color:var(--ink);font-weight:500}
+#gauge{position:absolute;left:clamp(14px,2.4vw,30px);top:50%;transform:translateY(-50%);margin:0;padding:0;list-style:none;display:grid;gap:8px;z-index:2}
+#gauge button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(19,26,34,.8);font-family:var(--mono);font-size:13px;color:var(--muted)}
+#gauge button.seen{border-color:var(--muted);color:var(--ink)}
+#gauge button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+#field{flex:1;min-height:0;overflow:auto;display:flex;padding:6px clamp(0px,4vw,60px) 6px clamp(0px,5vw,70px);transition:opacity .42s ease,transform .42s ease}
+#field.out-up{opacity:0;transform:translateY(-70px)}
+#field.out-down{opacity:0;transform:translateY(70px)}
+#field.snap{transition:none}
+.thing{margin:auto;border:0;background:none;display:grid;gap:16px;justify-items:center;text-align:center;padding:10px}
+.thing svg{width:clamp(120px,24vh,200px);height:auto;stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 20px rgba(240,122,180,.5));transition:transform .25s,stroke .2s;overflow:visible}
+.thing svg .ink{fill:var(--ink);stroke:none}
+.thing:hover svg{stroke:var(--accent);transform:scale(1.07)}
+.thing .hint{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:var(--accent);border-radius:999px;padding:6px 16px;animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 0 9px rgba(240,122,180,0)}0%,100%{box-shadow:0 0 0 0 rgba(240,122,180,.55)}}
+.a-fall{animation:fall 2.4s ease-in infinite}@keyframes fall{0%{transform:translateY(-16px)}70%,100%{transform:translateY(10px)}}
+.a-drop{animation:drop 2s ease-in infinite}@keyframes drop{0%{transform:translateY(0)}80%,100%{transform:translateY(70px)}}
+.a-swing{transform-box:view-box;transform-origin:60px 14px;animation:swing 2.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.a-rise{animation:rise2 3.4s ease-in-out infinite alternate}@keyframes rise2{from{transform:translateY(16px)}to{transform:translateY(0)}}
+.a-flip{transform-box:fill-box;transform-origin:center;animation:flip 2.6s ease-in-out infinite}@keyframes flip{50%{transform:scaleX(-1)}}
+.a-wob{transform-box:fill-box;transform-origin:center;animation:wob 2.4s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.a-pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite alternate}@keyframes pulse{from{transform:scale(.8)}to{transform:scale(1.25)}}
+.groups{margin:auto;width:100%;max-width:1180px;display:grid;gap:22px 30px;align-content:center}
+.groups.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.group{display:grid;gap:10px;align-content:start;min-width:0}
+.group>h3{font-family:var(--mono);font-size:12.5px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.hud-bot{display:grid;gap:12px;justify-items:center;text-align:center}
+#say{max-width:64ch;font-size:clamp(16px,1.6vw,19px);min-height:3.2em;display:grid;place-items:center;text-shadow:0 1px 12px #000,0 0 3px #000}
+#say b{display:block;font-family:var(--display);font-size:clamp(22px,2.6vw,32px);line-height:1.15;color:var(--accent);margin-bottom:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+/* concept node (scene and overview) */
+.node{--c:var(--muted);text-align:left;display:grid;gap:5px;background:rgba(19,26,34,.9);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:10px 12px;min-width:0;transition:opacity .25s,transform .25s,border-color .2s,box-shadow .2s}
+.node h3{font:600 14.5px/1.3 var(--body);overflow-wrap:anywhere}
+.node:hover{border-color:var(--c);transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.node[data-s="gap"]{background:rgba(10,14,19,.55);border-style:dashed;border-left-style:solid}
+.node[data-s="debt"]{background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(154,168,161,.13) 7px 8px),rgba(19,26,34,.9)}
+.node[data-s="false"] h3{text-decoration:line-through;text-decoration-color:var(--s-false)}
+.node.dim{opacity:.25}
+.node.fallen{opacity:.36;transform:translateY(5px) rotate(-.7deg);border-left-color:var(--muted)}
+.node.fallen h3{text-decoration:line-through}
+.node.removed{opacity:1;background:none;border:1.5px dashed var(--s-gap);border-left:5px solid var(--s-gap)}
+.node .veiltag{display:none;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+body.obs .node.veil{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(231,237,240,.09) 5px 6px),rgba(19,26,34,.9)}
+body.obs .node.veil h3{color:var(--muted);filter:blur(.6px)}
+body.obs .node.veil .veiltag{display:block}
+.pop{animation:pop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.82)}to{opacity:1;transform:none}}
+.chip{--c:var(--muted);display:inline-flex;align-items:center;gap:7px;border:1px solid var(--c);color:var(--c);background:none;border-radius:4px;padding:0 7px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;white-space:nowrap;justify-self:start}
+.chip b{font-weight:500;color:var(--ink)}
+button.chip{padding:3px 9px;font-size:11.5px;border-width:1.5px}
+button.chip[aria-pressed="true"]{background:var(--c);color:var(--paper)}
+button.chip[aria-pressed="true"] b{color:var(--paper)}
+[data-s="debt"]{--c:var(--s-debt)}[data-s="choice"]{--c:var(--s-choice)}[data-s="machine"]{--c:var(--s-machine)}
+[data-s="paper"]{--c:var(--s-paper)}[data-s="inherit"]{--c:var(--s-inherit)}[data-s="checked"]{--c:var(--s-checked)}
+[data-s="conj"]{--c:var(--s-conj)}[data-s="gap"]{--c:var(--s-gap)}[data-s="false"]{--c:var(--s-false)}
+
+/* card */
+#card{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(4,6,9,.72);backdrop-filter:blur(3px)}
+#card[hidden]{display:none}
+.sheet{--c:var(--muted);width:min(560px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:6px;padding:22px;display:grid;gap:13px;animation:rise .28s ease both}
+@keyframes rise{from{transform:translateY(18px) scale(.97)}to{transform:none}}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet .who{color:var(--accent)}
+.sheet h2{font-size:25px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.sheet p{font-size:15.5px}
+.sheet .meaning{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.x{border:1px solid var(--line);background:none;border-radius:50%;width:32px;height:32px;line-height:1;font-size:17px}
+.x:hover{border-color:var(--ink)}
+.rel{display:grid;gap:6px}
+.rel h4{margin:0;font-family:var(--mono);font-size:11.5px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.rel ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.rel li{font-size:14px;color:var(--muted)}
+.rel button{--c:var(--muted);border:1px solid var(--line);border-left:4px solid var(--c);background:none;border-radius:3px;padding:3px 8px;font-size:13.5px;text-align:left}
+.rel button:hover{border-color:var(--c)}
+.sheet .acts{justify-content:flex-start}
+.ev{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.fall{font-size:14px;color:var(--s-gap);font-weight:500}
+
+/* overview */
+#over{overflow:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:22px clamp(16px,3vw,40px) 60px;display:grid;gap:22px}
+.ohead{display:grid;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.ohead h1{font-size:clamp(32px,5vw,60px);font-weight:700;letter-spacing:-.03em}
+.ohead p{color:var(--muted);max-width:66ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.layer{display:grid;grid-template-columns:96px 1fr 1fr;gap:14px;padding:16px 0;border-top:1px dashed var(--line)}
+.depth{font-size:12.5px;color:var(--muted);border-right:1px solid var(--muted);padding-right:10px;text-align:right}
+.depth strong{display:block;font:500 22px/1 var(--mono);color:var(--ink)}
+.depth b{display:block;margin-top:6px;color:var(--ink);font-weight:600;line-height:1.3}
+.cell{display:grid;gap:9px;align-content:start;min-width:0}
+.cell.root{grid-column:2/4;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.cols{display:grid;grid-template-columns:96px 1fr 1fr;gap:14px;font-family:var(--mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.1em}
+.cols div:nth-child(n+2){border-bottom:2px solid var(--ink);padding-bottom:6px}
+.labs{padding-top:26px;border-top:1px solid var(--line);display:grid;gap:18px}
+.labs>h2{font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.02em}
+.labs>p{max-width:66ch;color:var(--muted)}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.lab{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:4px;padding:18px;display:grid;gap:12px;align-content:start;min-width:0;scroll-margin-top:16px}
+.lab h3{font-size:21px;font-weight:700}
+.lab p{font-size:14.5px}
+.lab .q{color:var(--muted)}
+.lab .btn{border-radius:8px;padding:7px 14px;font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:grid;gap:6px}
+.tabs button{border:1px solid var(--line);background:none;border-radius:6px;padding:7px 10px;text-align:left;font-size:14px}
+.tabs button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.out{font-family:var(--mono);font-size:13.5px;background:var(--paper);border-radius:3px;padding:10px 12px;overflow-wrap:anywhere;line-height:1.55}
+.out b{color:var(--accent);font-weight:500}
+.lab svg{width:100%;height:auto;display:block}
+.lab label{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:13.5px}
+.lab select{font:inherit;padding:5px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px}
+.godonly{border-left:3px solid var(--accent);padding-left:10px;font-size:13.5px}
+body.obs .godonly{display:none}
+body:not(.obs) .obsonly{display:none}
+footer{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;display:grid;gap:8px}
+footer p{max-width:86ch}
+
+@media (max-width:900px){
+  #gauge{display:none}
+  #field{padding-left:0;padding-right:0}
+  .groups.two{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .cols{display:none}
+  .layer{grid-template-columns:1fr}
+  .depth{text-align:left;border-right:0;border-bottom:1px solid var(--muted);padding:0 0 6px;display:flex;gap:10px;align-items:baseline}
+  .depth b{margin:0}
+  .cell.root{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hud-top .row{flex-wrap:nowrap}
+</style>
+</head>
+<body data-mode="intro">
+
+<div id="stage">
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <section id="intro" class="pane">
+    <div class="toprow"><span class="mono" style="color:var(--muted)" data-t="eyebrow"></span><button class="btn ghost langbtn"></button></div>
+    <h1 data-t="h1"></h1>
+    <p class="lede" data-t="lede"></p>
+    <div class="choose">
+      <button class="choice" id="pick-god"><span class="mono" data-t="god_tag"></span><h2 data-t="god_h"></h2><p data-t="god_p"></p></button>
+      <button class="choice" id="pick-obs"><span class="mono" data-t="obs_tag"></span><h2 data-t="obs_h"></h2><p data-t="obs_p"></p></button>
+    </div>
+  </section>
+
+  <section id="scene" class="pane">
+    <div class="hud-top">
+      <button class="btn ghost" id="swap"></button>
+      <div class="mono" id="where"></div>
+      <div class="row"><button class="btn ghost langbtn"></button><button class="btn ghost" id="to-over" data-t="over_btn"></button></div>
+    </div>
+    <ol id="gauge"></ol>
+    <div id="field"></div>
+    <div class="hud-bot">
+      <p id="say" aria-live="polite"></p>
+      <div class="acts"><button class="btn ghost" id="back"></button><button class="btn go" id="next"></button></div>
+    </div>
+  </section>
+</div>
+
+<div id="over">
+  <div class="wrap">
+    <div class="ohead">
+      <div class="row"><button class="btn ghost" id="o-back" data-t="o_back"></button><button class="btn ghost" id="o-swap"></button><button class="btn ghost" id="o-restart" data-t="o_restart"></button><button class="btn ghost langbtn"></button></div>
+      <h1 data-t="o_h1"></h1>
+      <p id="o-note"></p>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="map"></div>
+    <section class="labs">
+      <h2 data-t="labs_h"></h2>
+      <p data-t="labs_p"></p>
+      <div class="labgrid">
+        <div class="lab" id="lab-phase">
+          <h3 data-t="p_h"></h3><p class="q" data-t="p_q"></p>
+          <div class="tabs" role="group">
+            <button data-a="0" data-t="p_t0"></button><button data-a="1" data-t="p_t1"></button><button data-a="2" data-t="p_t2"></button>
+          </div>
+          <svg viewBox="0 0 300 190" id="phase-svg" role="img"></svg>
+          <div class="out" id="phase-out"></div>
+          <p class="godonly" data-t="p_god"></p><p class="obsonly q" data-t="p_obs"></p>
+        </div>
+        <div class="lab" id="lab-btn">
+          <h3 data-t="b_h"></h3><p class="q" data-t="b_q"></p>
+          <label class="godonly" for="world"><span data-t="b_world"></span> <select id="world"><option value="0"></option><option value="61"></option><option value="7"></option></select></label>
+          <div class="row">
+            <button class="btn" data-m="2">A</button><button class="btn" data-m="3">B</button>
+            <button class="btn" data-m="-2" data-t="b_ua"></button><button class="btn" data-m="-3" data-t="b_ub"></button>
+            <button class="btn warn" id="btn-reset" data-t="b_reset"></button>
+          </div>
+          <svg viewBox="0 0 300 120" id="btn-svg" class="godonly" style="padding-left:0;border:0" role="img"></svg>
+          <div class="out" id="btn-out"></div>
+          <p class="obsonly q" data-t="b_obs"></p>
+        </div>
+        <div class="lab" id="lab-knob">
+          <h3 data-t="k_h"></h3><p class="q" data-t="k_q"></p>
+          <div style="display:grid;gap:6px">
+            <label><input type="checkbox" id="k0" data-r="12,-6" checked> 1 + 8 = 9</label>
+            <label><input type="checkbox" id="k1" data-r="1,-1"> 1 + 2 = 3</label>
+            <label><input type="checkbox" id="k2" data-r="-1,0"> 1 + 1 = 2</label>
+            <label><input type="checkbox" id="k3" data-r="-4,1"> 1 + 3 = 4</label>
+          </div>
+          <div class="out" id="knob-out"></div>
+          <p class="godonly" data-t="k_god"></p><p class="obsonly q" data-t="k_obs"></p>
+        </div>
+      </div>
+    </section>
+    <footer><p data-t="foot1"></p><p data-t="foot2"></p></footer>
+  </div>
+</div>
+
+<div id="card" hidden role="dialog" aria-modal="true" aria-labelledby="card-title"></div>
+
+<script>
+const G="https://github.com/loveless2001/cut-sim/blob/main/";
+const TH="tong-hop-cau-truc-so-nguyen.html";
+const STATUS={
+  debt:["PHẢI CÓ SẴN","Không có nó thì không bắt đầu được, và không ai dựng ra nó"],
+  choice:["TỰ CHỌN","Ai đó đã chọn như vậy, không ai chứng minh"],
+  machine:["MÁY ĐÃ KIỂM","Máy tính đã soát từng bước"],
+  paper:["NGƯỜI ĐÃ KIỂM","Có lập luận viết tay, máy chưa soát"],
+  inherit:["TIN NGƯỜI TRƯỚC","Lấy từ sách vở, ở đây không kiểm lại"],
+  checked:["MỚI THỬ MỘT PHẦN","Đúng với những lần đã thử, chưa chắc đúng mãi"],
+  conj:["ĐOÁN","Nghe hợp lý, chưa ai chứng minh"],
+  gap:["CÒN TRỐNG","Chưa có gì lấp chỗ này"],
+  false:["ĐÃ SAI","Đã thử và thấy sai"]
+};
+const LAYERS=[
+  ["Đáy","Thứ phải có sẵn thì mới bắt đầu nói được."],
+  ["Bốn khả năng","Việc mà ai muốn tìm hiểu cũng phải làm được."],
+  ["Chỗ phải chọn","Hết suy ra được, chỉ còn cách chọn."],
+  ["Thử và kiểm","Thứ rút ra được từ các lựa chọn."],
+  ["Mặt đất","Nơi ta mở mắt và bắt đầu hỏi."]
+];
+// L: layer, T: root | phys | num, s: status, d: leans on, v: out of reach for someone inside
+const N=[
+ {id:"lang",L:0,T:"root",s:"debt",t:"Một thứ tiếng để nói, một cách để lập luận",
+  g:"Mọi tầng phía trên đều được viết bằng lời và nối với nhau bằng lý lẽ. Không thể dùng lời để kiểm chính lời.",
+  o:"Bạn nghĩ bằng chúng. Không có chỗ nào để bước ra ngoài mà xem lại.",d:[],e:"Giới hạn chung của mọi cuốn sổ như thế này"},
+ {id:"order",L:0,T:"root",s:"debt",t:"Trước và sau",
+  g:"Muốn thử một điều gì, phải làm việc này rồi mới tới việc kia. Cái trước-sau nhỏ xíu ấy đã có sẵn, không ai dựng ra nó.",
+  o:"Bạn làm từng bước một. Bạn không chứng minh được là có bước, bạn chỉ dùng nó.",d:[],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+
+ {id:"a1",L:1,T:"root",s:"choice",t:"Thấy được hai thứ khác nhau",
+  g:"Có ít nhất một cách để nhận ra cái này không phải cái kia. Không cần thấy hết mọi thứ.",
+  o:"Nếu bạn không thấy khác biệt nào thì với bạn chẳng có gì để biết.",d:["lang"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+ {id:"a2",L:1,T:"root",s:"choice",t:"Nhớ được để đem so",
+  g:"Dấu vết còn lại đủ lâu để đặt cạnh nhau. Trí nhớ không cần hoàn hảo.",
+  o:"Bạn giữ được kết quả hôm qua để so với hôm nay.",d:["a1","order"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+ {id:"a3",L:1,T:"root",s:"choice",t:"Xâu nhiều việc thành một lần thử",
+  g:"Chuẩn bị, tác động, đọc kết quả: ba việc ghép được thành một chuỗi.",
+  o:"Bạn làm việc này rồi việc kia, và coi cả chuỗi là một lần thử.",d:["order"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+ {id:"a4",L:1,T:"root",s:"choice",t:"Thử lại thì ra gần như cũ",
+  g:"Trong một phạm vi nhất định, làm lại cùng một việc cho kết quả đủ giống. Đây là một niềm tin có giới hạn, không phải luật của cả vũ trụ.",
+  o:"Bạn tin rằng ngày mai thử lại sẽ giống hôm nay.",d:["a2"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+ {id:"equiv",L:1,T:"root",s:"choice",t:"Không phân biệt được thì coi là một",
+  g:"Hai thứ mà mọi phép thử bạn được phép làm đều cho kết quả như nhau thì với bạn là một. Có thêm dụng cụ, chúng có thể tách ra.",
+  o:"Thế giới của bạn gồm những nhóm bạn không tách nổi. Thêm một dụng cụ, một nhóm có thể vỡ đôi.",d:["a1","a3","a4"],e:"cut-sim · dựng lại cấu trúc từ phép thử",u:G+"docs/operational-structural-reconstruction.md"},
+
+ {id:"qstate",L:2,T:"phys",s:"choice",v:1,t:"Cả vũ trụ là một khối duy nhất, chạy theo luật lượng tử",
+  g:"Đây là mô hình được chọn để làm việc. Chưa có quan sát nào xác nhận cả vũ trụ đúng là như vậy.",
+  o:"Bạn không bao giờ nhìn được cả khối. Người dựng đặt nó vào.",d:["a3","a4"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+ {id:"cut",L:2,T:"phys",s:"gap",v:1,t:"Con rùa thứ nhất: đường ranh giữa ta và phần còn lại",
+  g:"Muốn nói đến người quan sát thì phải cắt vũ trụ làm hai. Không có gì trong mô hình tự chỉ ra nên cắt ở đâu.",
+  o:"Bạn đã ở sẵn một bên đường ranh. Bạn không chọn nó, và không đo được vì sao nó nằm đó.",d:["qstate"],e:"cut-sim · hai chỗ còn trống",u:G+"docs/cut_spec.tex"},
+ {id:"arrowin",L:2,T:"phys",s:"gap",v:1,t:"Con rùa thứ hai: vì sao thời gian có chiều",
+  g:"Luật vật lý chạy xuôi hay ngược đều được. Muốn quá khứ khác tương lai thì phải cho thêm một điều: lúc đầu mọi thứ rất ngăn nắp.",
+  o:"Bạn nhớ hôm qua mà không nhớ ngày mai. Bạn không giải thích được vì sao.",d:["qstate"],e:"cut-sim · hai chỗ còn trống",u:G+"docs/cut_spec.tex"},
+ {id:"observer",L:2,T:"phys",s:"choice",t:"Người quan sát chỉ có thước làm từ chính thế giới",
+  g:"Thước và đồng hồ của nó làm bằng cùng chất liệu với thứ nó đo. Nó không có cây thước nào mang từ ngoài vào.",
+  o:"Đây là bạn. Thước của bạn co giãn cùng với thứ bạn đo.",d:["cut","a2"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+ {id:"noselect",L:2,T:"phys",s:"conj",v:1,t:"Chưa có quy tắc tự nhiên nào chỉ ra chỗ cắt",
+  g:"Với đúng những gì mô hình đang có thì chưa ai đưa ra được quy tắc. Một lý thuyết giàu hơn có thể làm được.",
+  o:"Câu này nằm ngoài tầm bạn: nó hỏi về mô hình, không hỏi về phép đo.",d:["qstate"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+
+ {id:"purity",L:3,T:"phys",s:"inherit",v:1,t:"Nhìn cả khối thì không thiếu gì, nhìn một phần thì luôn thiếu",
+  g:"Một kết quả quen thuộc của vật lý lượng tử. Nó không tự cho ra thời gian hay chiều của thời gian.",
+  o:"Bạn đo được phần mình thiếu thông tin bao nhiêu. Cái không thiếu gì của cả khối thì bạn không đo được.",d:["qstate","cut"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+ {id:"zero",L:3,T:"phys",s:"machine",t:"Hai bên không chạm nhau thì bên này mù tịt về bên kia",
+  g:"Máy đã soát cho một mô hình nhỏ: dù thử khéo đến đâu, bên này cũng không biết gì về bên kia.",
+  o:"Khi không có gì đi qua đường ranh, mọi phép thử của bạn cho cùng một câu trả lời.",d:["equiv","cut"],e:"cut-sim · chứng minh bằng máy",u:G+"formal/bend2-zero-coupling/README.md"},
+ {id:"rulernaive",L:3,T:"phys",s:"false",t:"Thước tự co giãn nên không bao giờ thấy nền bị lệch",
+  g:"Đây là ý ban đầu, và nó sai. Chạy mô phỏng thì thấy: đo tín hiệu nhanh nhất vẫn lộ ra nền bị lệch.",
+  o:"Bạn thấy được nền lệch, nếu bạn đo thứ chạy nhanh nhất.",d:["observer"],e:"cut-sim · kết quả thí nghiệm cây thước",u:G+"docs/results-writeup.md"},
+ {id:"rulersqrt",L:3,T:"phys",s:"checked",t:"Tín hiệu nhanh nhất: độ lệch chỉ bị che một nửa",
+  g:"Nền lệch 2 lần, người bên trong đo ra khoảng 1,42 lần. Thước nuốt mất một nửa chứ không nuốt hết.",
+  o:"Bạn đo ra lệch 1,42 lần, dù thật ra là 2 lần.",d:["observer"],e:"cut-sim · kết quả thí nghiệm cây thước",u:G+"docs/results-writeup.md"},
+ {id:"rulerir",L:3,T:"phys",s:"checked",t:"Tín hiệu chậm: độ lệch biến mất",
+  g:"Với sóng dài và chậm, thước co giãn đúng bằng thứ được đo, nên hướng nào trông cũng như nhau.",
+  o:"Nếu bạn chỉ có tín hiệu chậm, hướng nào cũng như hướng nào.",d:["observer"],e:"cut-sim · kết quả thí nghiệm cây thước",u:G+"docs/results-writeup.md"},
+ {id:"orient",L:3,T:"phys",s:"checked",t:"Bên kia chạy xuôi hay ngược, bên này không biết",
+  g:"Khi hai bên không chạm nhau, đảo chiều thời gian của bên kia không để lại dấu vết nào ở bên này.",
+  o:"Bạn không biết bên kia đang chạy xuôi hay chạy ngược.",d:["observer","zero","purity"],e:"cut-sim · kết quả thí nghiệm đảo chiều",u:G+"docs/results-writeup-orientation.md"},
+ {id:"cross",L:3,T:"phys",s:"checked",t:"Hé đường ranh ra thì khác biệt lộ dần",
+  g:"Lộ nhanh hay chậm còn tùy dụng cụ. Cùng một câu hỏi, đổi dụng cụ đo thì khác biệt hiện ra sớm hơn hẳn.",
+  o:"Thêm một dụng cụ, bạn thấy sớm thứ trước đó gần như vô hình.",d:["orient"],e:"cut-sim · thí nghiệm bổ sung",u:G+"docs/results-writeup-followup.md"},
+
+ {id:"forget",L:4,T:"phys",s:"conj",t:"Thời gian trôi vì ta quên",
+  g:"Một ý tưởng: cảm giác thời gian có chiều đến từ việc dấu vết mất dần. Chưa ai chứng minh.",
+  o:"Bạn thấy thời gian trôi. Đây mới là một cách giải thích được đề xuất.",d:["arrowin","purity","a2"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
+ {id:"lorentz",L:4,T:"phys",s:"conj",t:"Vì sao vật lý giống nhau theo mọi hướng",
+  g:"Mới có chỗ dựa cho tín hiệu chậm. Bản mạnh hơn đã sai ở tầng dưới.",
+  o:"Với tín hiệu chậm bạn thấy mọi hướng như nhau. Chưa ai chứng minh nó phải vậy.",d:["rulerir","rulersqrt"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+ {id:"inter",L:4,T:"phys",s:"gap",t:"Vì sao mọi người nhìn thấy cùng một thế giới",
+  g:"Mới có một phác thảo với rất nhiều chữ nếu.",
+  o:"Bạn và người bên cạnh đọc cùng một kết quả. Chưa có gì bên dưới đỡ điều đó.",d:["cut","arrowin"],e:"cut-sim · bản mô tả đầy đủ",u:G+"docs/cut_spec.tex"},
+
+ {id:"labels",L:2,T:"num",s:"choice",t:"Hai nhãn: cái này và cái kia",
+  g:"Chưa có to nhỏ, chưa có xa gần, chưa đếm được. Chỉ có hai thứ khác nhau.",
+  o:"Bạn phân biệt được trái với phải. Bạn chưa đếm được gì.",d:["a1","a2"],e:"cut-sim · dựng lại cấu trúc từ phép thử",u:G+"docs/operational-structural-reconstruction.md"},
+ {id:"twobtn",L:2,T:"num",s:"choice",t:"Hai nút bấm: ba lần A bằng hai lần B",
+  g:"Cả hai nút đều hoàn tác được, và bấm nút nào trước cũng như nhau. Chỉ thêm một điều: AAA đưa tới cùng chỗ với BB.",
+  o:"Bạn có hai nút, và nhận ra AAA với BB dẫn về cùng một chỗ.",d:["a3","labels"],e:"Bài tổng hợp · hai nút bấm",u:TH+"#hainut"},
+ {id:"zaxis",L:2,T:"num",s:"choice",v:1,t:"Con đường dài vô tận, không vòng lại",
+  g:"Muốn có dãy số nguyên thì phải cho thêm: đi mãi không bao giờ về chỗ cũ. Luật của hai nút không nói điều này.",
+  o:"Bạn không kiểm được điều này bằng hữu hạn lần bấm.",d:["twobtn"],e:"Bài tổng hợp · hai nút bấm",u:TH+"#hainut"},
+
+ {id:"unit",L:3,T:"num",s:"machine",t:"Từ hai nút dựng được một bước nhỏ nhất",
+  g:"Bấm B rồi hoàn tác A là một bước. Hai bước bằng A, ba bước bằng B. Số 1 hiện ra từ quan hệ giữa hai nút.",
+  o:"Bạn tìm ra một bước nhỏ hơn cả hai nút.",d:["twobtn"],e:"Bài tổng hợp · hai nút bấm",u:TH+"#hainut"},
+ {id:"ring",L:3,T:"num",s:"checked",t:"Đường thẳng hay vòng tròn rất lớn: thử ngắn thì không biết",
+  g:"Một vòng 61 điểm và một đường vô tận cho cùng kết quả với mọi chuỗi tới mười lần bấm.",
+  o:"Mọi phép thử ngắn của bạn không tách được hai thế giới này.",d:["unit"],e:"Bài tổng hợp · hai nút bấm",u:TH+"#hainut"},
+ {id:"addmul",L:3,T:"num",s:"machine",t:"Cộng là dời chỗ, nhân là đổi cỡ bước",
+  g:"Cộng 3 là dời mọi điểm sang ba vạch. Nhân 3 là biến mỗi bước thành ba bước.",
+  o:"Bạn làm được cả hai trên quãng đường đi, trước khi chọn điểm nào là số 0.",d:["zaxis","unit"],e:"Bài tổng hợp · dịch và đổi cỡ",u:TH+"#luoi"},
+ {id:"congr",L:3,T:"num",s:"paper",t:"Biết các nhịp đếm thì nhận ra hai điểm sát nhau",
+  g:"Nhưng muốn biết các nhịp đếm thì đã phải có sẵn dãy số. Ta chỉ lấy lại đúng thứ mình đã bỏ vào.",
+  o:"Nếu ai trao cho bạn mọi nhịp đếm, bạn tìm lại được hàng xóm. Câu hỏi là ai trao.",d:["zaxis"],e:"Bài tổng hợp · dịch và đổi cỡ",u:TH+"#luoi"},
+ {id:"fta",L:3,T:"num",s:"inherit",t:"Mỗi số được xây từ các số nguyên tố theo đúng một cách",
+  g:"Kết quả có từ thời cổ. Mọi thứ phía trên dùng nó mà không chứng minh lại.",
+  o:"Bạn tách được mọi số thành những viên gạch không tách tiếp được.",d:["addmul"],e:"Kiến thức cổ điển, dùng sẵn"},
+ {id:"knobs",L:3,T:"num",s:"choice",t:"Chiếc máy có một núm vặn cho mỗi số nguyên tố",
+  g:"Một trò chơi tư duy: nếu được vặn lệch các số nguyên tố, phép cộng nào còn đúng? Đây là một cách đặt câu hỏi, không phải sự thật về con số.",
+  o:"Bạn có một chiếc máy nhiều núm, và muốn biết núm nào thật sự vặn được.",d:["fta"],e:"Bài tổng hợp · chiếc máy núm",u:TH+"#may"},
+ {id:"classify",L:3,T:"num",s:"machine",t:"Bắt máy giữ đúng phép cộng thì chỉ còn hai kiểu máy",
+  g:"Hoặc máy đọc đúng mọi số, hoặc nó đọc ra toàn 0. Không có kiểu thứ ba.",
+  o:"Hoặc máy của bạn đọc đúng mọi số, hoặc nó đọc ra toàn 0.",d:["knobs"],e:"Bài tổng hợp · một cách đọc hay nhiều cách",u:TH+"#nghiem"},
+ {id:"collapse",L:3,T:"num",s:"machine",t:"Không núm nào nhích được, dù chỉ một chút",
+  g:"Vặn nhẹ thôi cũng làm hỏng một phép cộng nào đó. Điều này suy ra từ ô bên dưới.",
+  o:"Bạn thử nhích núm nào cũng làm hỏng một phép cộng.",d:["classify"],e:"Bài tổng hợp · một cách đọc hay nhiều cách",u:TH+"#nghiem"},
+ {id:"cocycle",L:3,T:"num",s:"machine",t:"Cho phép lệch, nhưng ghi sổ lại",
+  g:"Nếu ghi lại mỗi phép cộng lệch bao nhiêu, mỗi số nguyên tố còn đúng một độ tự do.",
+  o:"Giữ sổ bù trừ thì bạn đọc lại được máy đã lệch ra sao.",d:["knobs"],e:"Bài tổng hợp · sổ bù",u:TH+"#sobu"},
+ {id:"twins",L:3,T:"num",s:"checked",t:"Hai phép cộng giống hệt khi nhìn gần, khác hẳn khi nhìn xa",
+  g:"5+16=21 và 5+1024=1029 trùng nhau ở mọi phép đo tại chỗ. Nhưng so với cùng một mốc, một bên nhỏ hơn, một bên lớn hơn.",
+  o:"Với dụng cụ nhìn gần, hai phép cộng này là một.",d:["knobs"],e:"Bài tổng hợp · cặp phản ví dụ",u:TH+"#jet"},
+ {id:"far",L:3,T:"num",s:"machine",t:"Tưởng đã khóa, hóa ra còn một cách vặn khác",
+  g:"Biết tổng là 8 và tích là 15 thì có thể là (3, 5) hoặc (5, 3). Phải thêm một phép cộng nữa mới phân biệt.",
+  o:"Bạn tưởng đã khóa xong, cho đến khi một phép cộng mới chỉ ra còn một cách đặt núm khác.",d:["knobs"],e:"Bài tổng hợp · một cách đọc hay nhiều cách",u:TH+"#nghiem"},
+ {id:"net",L:3,T:"num",s:"paper",t:"Một vòng lẻ là đủ để khóa cả mạng",
+  g:"Nối các núm với nhau bằng tổng và tích. Chỉ có ba khả năng: một cách đặt, hai cách, hoặc vô số cách.",
+  o:"Đi quanh một vòng lẻ, núm đầu bị đòi vừa tăng vừa giảm. Chỉ còn một cách.",d:["knobs"],e:"Bài tổng hợp · mạng tổng và tích",u:TH+"#mang"},
+ {id:"phase",L:3,T:"num",s:"machine",t:"Tám cách chuẩn bị: thấy 1 loại, rồi 5, rồi 8",
+  g:"Dụng cụ càng nhiều quyền thì tách được càng nhiều loại. Hai mô hình rất khác nhau vẫn cho ra cùng tám loại.",
+  o:"Bấm Thử tận tay để tự làm.",d:["equiv","qstate"],e:"cut-sim · chứng minh bằng máy",u:G+"formal/bend2-phase-access/README.md"},
+
+ {id:"abc",L:4,T:"num",s:"conj",t:"Giả thuyết ABC",
+  g:"Một câu hỏi nổi tiếng về việc phép cộng và phép nhân ăn khớp với nhau ra sao. Chưa ai chứng minh. Ở đây cũng không.",
+  o:"Bạn thử được từng trường hợp. Bạn không thử được hết.",d:["fta","addmul"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
+ {id:"sorry",L:4,T:"num",s:"gap",t:"41 câu hỏi lớn đã viết cho máy đọc, chưa câu nào có lời giải",
+  g:"Máy hiểu câu hỏi. Chỗ dành cho lời giải vẫn để trống.",
+  o:"Máy đọc hiểu một câu chưa có nghĩa là máy đã kiểm nó.",d:["abc"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
+ {id:"mincert",L:4,T:"num",s:"inherit",t:"Bốn con số tưởng mới, hóa ra người khác vừa tìm",
+  g:"Tính ra 2, 4, 108, 20 rồi mới biết hai tác giả khác đã có công thức chung từ tháng 10/2026.",
+  o:"Bạn đi lại đúng con đường người khác vừa đi.",d:["knobs"],e:"Bài báo của Laniewski và Müller",u:"https://arxiv.org/abs/2610.26490"},
+ {id:"field",L:4,T:"num",s:"gap",v:1,t:"Thế giới làm bằng loại số nào",
+  g:"Phân số, số có căn, hay số liên tục? Mỗi lần đo chỉ cho một câu trả lời có hoặc không, nên không lượng dữ liệu hữu hạn nào chọn được.",
+  o:"Bạn bác được một dự đoán cụ thể. Bạn không đọc được thế giới làm bằng loại số nào.",d:["phase"],e:"cut-sim · dựng lại cấu trúc từ phép thử",u:G+"docs/operational-structural-reconstruction.md"},
+ {id:"intrinsic",L:4,T:"num",s:"gap",t:"Điều gì buộc thế giới thành một dãy số rời nhau",
+  g:"Câu hỏi còn mở của cả hành trình. Mô hình hai nút mới trả lời được một trường hợp.",
+  o:"Đây là câu bạn đang hỏi.",d:["ring","unit","congr"],e:"Bài tổng hợp · câu hỏi còn mở",u:TH+"#moi"}
+];
+
+
+const SAY_VI={
+ god:[
+  ["spark","«Ban đầu có Ngôi Lời.» (Giăng 1:1). Chưa có gì cả, chỉ có một điểm sáng chờ một lời.","Phán: phải có sự sáng","Trước cả ánh sáng, đã phải có gì?","Một lời để phán, và một cái ban đầu để có trước có sau. Không ai dựng ra hai thứ này."],
+  ["coin","«Đức Chúa Trời phân sáng ra cùng tối.» (Sáng thế ký 1:4). Việc đầu tiên sau ánh sáng là tách một thành hai.","Phân sáng với tối","Cần những gì để biết được một điều?","Bạn chưa tạo ra vật nào. Bạn mới cho phép vài việc: phân biệt, nhớ, xâu chuỗi, thử lại."],
+  ["split","«Ngài làm nên khoảng không, phân rẽ nước ở dưới với nước ở trên.» (Sáng thế ký 1:7). Đến đây hết suy ra được: phải chọn chỗ vạch đường ranh.","Vạch đường ranh","Vạch ở đâu, và ai bảo phải vạch ở đó?","Bên vật lý: một vũ trụ lượng tử và hai con rùa. Bên toán: hai nút bấm và một con đường vô tận."],
+  ["pendulum","«Phải có các vì sáng để làm dấu cho thì tiết, ngày và năm.» (Sáng thế ký 1:14). Có thứ để đếm nhịp thì mới bắt đầu đo được.","Cho các vì sáng chạy","Từ những gì đã chọn, điều gì kéo theo?","Có thứ chứng minh được, có thứ mới thử một phần, có thứ hóa ra sai."],
+  ["eye","«Đức Chúa Trời thấy các việc Ngài đã làm thật rất tốt lành.» (Sáng thế ký 1:31). Đó là nhìn từ ngoài. Còn người ở bên trong?","Mở mắt người bên trong","Người bên trong nhìn thấy gì đầu tiên?","Họ chỉ thấy tầng trên cùng này, và ở đây phần lớn vẫn là đoán hoặc còn trống."]],
+ obs:[
+  ["turtle","Chuyện kể có người bảo Trái Đất nằm trên lưng một con rùa. Hỏi rùa đứng trên gì, họ đáp: trên một con rùa khác, cứ thế xuống mãi.","Chạm vào con rùa","Con rùa cuối cùng đứng trên gì?","Ở đáy có hai thứ bạn dùng trong mọi suy nghĩ, và không thể bước ra ngoài để kiểm."],
+  ["sun","Sáng nào mặt trời cũng mọc. Bạn chắc chắn mai nó lại mọc, dù chưa ai nhìn thấy ngày mai.","Chạm vào mặt trời","Vì sao tôi tin mai trời lại sáng?","Phân biệt, nhớ, xâu chuỗi, tin vào sự lặp lại. Không ai chứng minh bốn việc này. Có chúng thì mới có chứng minh."],
+  ["rails","Hai đường ray song song không bao giờ gặp nhau. Suốt hai nghìn năm người ta tin Euclid về điều đó, cho đến khi có người thử chọn khác đi mà hình học vẫn đứng vững.","Chạm vào đường ray","Ai đã chọn như vậy?","Ở tầng này hết phép thử, chỉ còn lựa chọn. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong."],
+  ["tower","Tương truyền Galileo thả hai quả cầu nặng nhẹ khác nhau từ tháp nghiêng Pisa. Ông không tranh luận. Ông thả.","Thả hai quả cầu","Ai đã thử, và thử được bao nhiêu lần?","Có thứ máy đã soát từng bước, có thứ mới thử một phần, có thứ đã sai."],
+  ["apple","Một quả táo rơi. Chuyện kể Newton nhìn nó và hỏi một câu mà trước đó ai cũng cho là hiển nhiên.","Chạm vào quả táo","Vì sao nó rơi?","Câu hỏi lớn bắt đầu từ thứ ai cũng thấy. Ở tầng này phần lớn câu trả lời vẫn là đoán."]]
+};
+
+// ---------- English ----------
+const EN={
+ status:{
+  debt:["GIVEN","Nothing starts without it, and nobody built it"],
+  choice:["CHOSEN","Someone picked this; nobody proved it"],
+  machine:["MACHINE-CHECKED","A computer went through every step"],
+  paper:["HAND-CHECKED","There is a written argument; no machine has checked it"],
+  inherit:["TAKEN ON TRUST","Borrowed from the books, not re-checked here"],
+  checked:["PARTLY TESTED","True for the cases tried, maybe not for all"],
+  conj:["GUESS","Sounds right; nobody has proved it"],
+  gap:["EMPTY","Nothing fills this spot yet"],
+  false:["WRONG","It was tested and it failed"]
+ },
+ layers:[
+  ["Bedrock","What has to be there before anything can be said."],
+  ["Four abilities","What anyone who wants to find out must be able to do."],
+  ["Where you must choose","Reasoning runs out. Only choosing is left."],
+  ["Test and check","What follows from the choices."],
+  ["The surface","Where we open our eyes and start asking."]
+ ],
+ n:{
+  lang:["A language to speak and a way to reason","Every layer above is written in words and held together by reasoning. You cannot use words to check words.","You think with them. There is nowhere to step outside and look back.","A limit of every ledger like this one"],
+  order:["Before and after","To test anything you must do one thing and then the next. That small before-and-after was already there. Nobody built it.","You work one step at a time. You cannot prove that steps exist. You just use them.","cut-sim · operational core"],
+  a1:["Telling two things apart","There is at least one way to notice that this is not that. You do not need to see everything.","If you can see no difference, there is nothing for you to know.","cut-sim · operational core"],
+  a2:["Remembering, so you can compare","Traces last long enough to be put side by side. Memory does not have to be perfect.","You keep yesterday's result to compare with today's.","cut-sim · operational core"],
+  a3:["Stringing actions into one test","Prepare, act, read the result: three actions that chain into one.","You do one thing and then another, and count the whole chain as one test.","cut-sim · operational core"],
+  a4:["Try again, get nearly the same","Within some range, repeating the same action gives results that are close enough. This is a limited trust, not a law of the whole universe.","You trust that tomorrow's test will look like today's.","cut-sim · operational core"],
+  equiv:["If you cannot tell them apart, they count as one","Two things that give the same result in every test you are allowed to run are one thing to you. A new instrument may split them.","Your world is made of groups you cannot split. One more instrument and a group may break in two.","cut-sim · rebuilding structure from tests"],
+  qstate:["The whole universe is one single block, running on quantum rules","This is the model chosen to work with. No observation has confirmed that the whole universe is like this.","You never see the whole block. The builder put it there.","cut-sim · full specification"],
+  cut:["First turtle: the line between us and everything else","To speak of an observer you must cut the universe in two. Nothing in the model says where to cut.","You are already on one side of the line. You did not choose it and cannot measure why it is there.","cut-sim · the two empty spots"],
+  arrowin:["Second turtle: why time has a direction","The laws of physics run just as well backwards. For the past to differ from the future you must add one thing: at the start, everything was very tidy.","You remember yesterday and not tomorrow. You cannot explain why.","cut-sim · the two empty spots"],
+  observer:["The observer's only ruler is made of the world itself","Its ruler and its clock are made of the same stuff as what it measures. It has no ruler brought in from outside.","This is you. Your ruler stretches along with the thing you measure.","cut-sim · full specification"],
+  noselect:["No natural rule yet says where to cut","With exactly what the model has today, nobody has given such a rule. A richer theory might.","This one is out of your reach: it asks about the model, not about a measurement.","cut-sim · full specification"],
+  purity:["The whole block lacks nothing; any part always lacks something","A familiar result of quantum physics. By itself it gives neither time nor a direction of time.","You can measure how much your own part is missing. The nothing-missing of the whole you cannot.","cut-sim · full specification"],
+  zero:["If the two sides never touch, this side knows nothing of the other","A machine checked this for a small model: however clever the test, this side learns nothing about the other.","When nothing crosses the line, every test you run gives the same answer.","cut-sim · machine proof"],
+  rulernaive:["A ruler that stretches can never notice a skewed background","This was the first idea, and it is wrong. The simulation shows that timing the fastest signal still reveals the skew.","You can see the skew, if you measure the fastest thing you have.","cut-sim · ruler experiment results"],
+  rulersqrt:["Fastest signal: only half of the skew is hidden","The background is skewed 2 to 1. From inside it measures about 1.42 to 1. The ruler swallows half, not all.","You measure a skew of 1.42, though it is really 2.","cut-sim · ruler experiment results"],
+  rulerir:["Slow signals: the skew disappears","For long, slow waves the ruler stretches exactly as much as the thing measured, so every direction looks the same.","If slow signals are all you have, every direction looks alike.","cut-sim · ruler experiment results"],
+  orient:["Whether the other side runs forwards or backwards, this side cannot tell","When the two sides do not touch, reversing time on the far side leaves no trace on this one.","You cannot tell whether the other side is running forwards or backwards.","cut-sim · reversal experiment results"],
+  cross:["Open the line a crack and the difference leaks through","How fast it shows depends on the instrument. Same question, different instrument, and the difference appears much sooner.","Add one instrument and you see early what was almost invisible before.","cut-sim · follow-up experiment"],
+  forget:["Time passes because we forget","An idea: the feeling that time has a direction comes from traces fading. Nobody has proved it.","You feel time pass. This is one proposed explanation.","cut-sim · operational core"],
+  lorentz:["Why physics looks the same in every direction","There is support only for slow signals. The stronger version already failed one layer down.","With slow signals every direction looks the same to you. Nobody has proved it must.","cut-sim · full specification"],
+  inter:["Why everyone sees the same world","So far there is a sketch with a great many ifs.","You and the person next to you read the same result. Nothing underneath holds that up yet.","cut-sim · full specification"],
+  labels:["Two labels: this one and that one","No big or small, no near or far, no counting yet. Only two things that differ.","You can tell left from right. You cannot count anything yet.","cut-sim · rebuilding structure from tests"],
+  twobtn:["Two buttons: A three times equals B twice","Both buttons can be undone, and the order you press them in does not matter. Add one fact: AAA lands where BB lands.","You have two buttons, and you notice that AAA and BB lead to the same place.","Summary · two buttons"],
+  zaxis:["A road that goes on forever and never loops","To get the whole numbers you must add this: walking on never brings you back. The two buttons do not say so.","You cannot check this with any finite number of presses.","Summary · two buttons"],
+  unit:["From two buttons you can build one smallest step","Press B, then undo A: that is one step. Two steps make A, three make B. The number 1 appears out of how the buttons relate.","You find a step smaller than either button.","Summary · two buttons"],
+  ring:["A straight road or a very large ring: short tests cannot tell","A ring of 61 points and an endless road give the same result for every sequence of up to ten presses.","None of your short tests can separate these two worlds.","Summary · two buttons"],
+  addmul:["Adding is shifting; multiplying is changing the step size","Adding 3 moves every point three marks along. Multiplying by 3 turns each step into three steps.","You can do both on stretches of road, before choosing which point is zero.","Summary · shifting and scaling"],
+  congr:["Know every counting rhythm and you can spot two neighbours","But to know the counting rhythms you already need the row of numbers. We only take back what we put in.","If someone hands you every counting rhythm, you can find the neighbours. The question is who hands them over.","Summary · shifting and scaling"],
+  fta:["Every number is built from primes in exactly one way","A result from antiquity. Everything above uses it without proving it again.","You can break any number into bricks that cannot be broken further.","Classical knowledge, used as given"],
+  knobs:["A machine with one dial for every prime","A thought game: if you could turn the primes slightly off, which additions would still hold? This is a way of asking, not a fact about numbers.","You have a machine with many dials and want to know which ones really turn.","Summary · the dial machine"],
+  classify:["Make the machine respect addition and only two machines remain","Either the machine reads every number correctly, or it reads everything as 0. There is no third kind.","Either your machine reads every number correctly, or it reads everything as 0.","Summary · one reading or many"],
+  collapse:["No dial can move, not even slightly","The gentlest turn breaks some addition. This follows from the tile below.","Whichever dial you nudge, some addition breaks.","Summary · one reading or many"],
+  cocycle:["Allow the drift, but keep a ledger","If you write down how far off each addition is, every prime keeps exactly one free setting.","Keep the ledger and you can read back how the machine drifted.","Summary · the ledger"],
+  twins:["Two additions, identical up close, very different from afar","5+16=21 and 5+1024=1029 agree on every local measurement. Against the same yardstick, one is smaller and the other is larger.","With close-up instruments these two additions are one.","Summary · the counterexample pair"],
+  far:["It looked locked, and then another setting turned up","Knowing the sum is 8 and the product is 15 leaves (3, 5) or (5, 3). It takes one more addition to tell them apart.","You thought it was locked, until a new addition showed there was another way to set the dials.","Summary · one reading or many"],
+  net:["One odd loop is enough to lock a whole network","Link the dials by sums and products. Only three things can happen: one setting, two settings, or endlessly many.","Go around an odd loop and the first dial is told to rise and to fall at once. Only one setting is left.","Summary · sum and product networks"],
+  phase:["Eight preparations: you see 1 kind, then 5, then 8","The more your instrument is allowed to do, the more kinds you can separate. Two very different models still give the same eight kinds.","Press Try it yourself.","cut-sim · machine proof"],
+  abc:["The ABC conjecture","A famous question about how addition and multiplication fit together. Nobody has proved it. Neither does this.","You can test one case at a time. You cannot test them all.","Summary · the ABC question"],
+  sorry:["41 great questions written for a machine, none of them answered","The machine understands the question. The space for the answer is still blank.","A machine reading a statement is not a machine checking it.","Summary · the ABC question"],
+  mincert:["Four numbers that looked new and had just been found by others","We computed 2, 4, 108, 20 and then learned that two other authors had a general formula in October 2026.","You walked a road someone else had just walked.","Paper by Laniewski and Müller"],
+  field:["What kind of number the world is made of","Fractions, roots, or a continuum? Each measurement gives one yes or no, so no finite pile of data can choose.","You can rule out one specific prediction. You cannot read off what kind of number the world is made of.","cut-sim · rebuilding structure from tests"],
+  intrinsic:["What forces the world into a row of separate numbers","The open question of the whole journey. The two-button model answers one case.","This is the question you are asking.","Summary · the open question"]
+ }
+};
+const SAY_EN={
+ god:[
+  ["spark","“In the beginning was the Word.” (John 1:1). There is nothing yet, only a point of light waiting for a word.","Say: let there be light","Before any light, what had to be there?","A word to say it, and a beginning so that there is a before and an after. Nobody built these two."],
+  ["coin","“God divided the light from the darkness.” (Genesis 1:4). The first act after light is to split one into two.","Divide light from dark","What does it take to know anything?","You have made no object yet. You have only allowed a few things: telling apart, remembering, chaining, trying again."],
+  ["split","“God made the firmament, and divided the waters under it from the waters above.” (Genesis 1:7). Reasoning runs out here: you must choose where to draw the line.","Draw the line","Where does the line go, and who says so?","On the physics side: a quantum universe and two turtles. On the maths side: two buttons and an endless road."],
+  ["pendulum","“Let there be lights… for signs, and for seasons, and for days, and years.” (Genesis 1:14). Measuring can only begin once something keeps the beat.","Set the lights moving","From what was chosen, what follows?","Some things can be proved, some are only partly tested, and some turn out wrong."],
+  ["eye","“God saw every thing that he had made, and, behold, it was very good.” (Genesis 1:31). That is the view from outside. And from inside?","Open the eyes of those inside","What does someone inside see first?","They see only this top layer, and most of it is still a guess or still empty."]],
+ obs:[
+  ["turtle","The story goes that someone said the Earth rests on the back of a turtle. Asked what the turtle stands on, they answered: another turtle, and so on all the way down.","Touch the turtle","What does the last turtle stand on?","At the bottom are two things you use in every thought and cannot step outside to check."],
+  ["sun","The sun has come up every morning. You are sure it will come up tomorrow, though nobody has seen tomorrow.","Touch the sun","Why do I trust that tomorrow will be light?","Telling apart, remembering, chaining, trusting repetition. Nobody proved these four. You need them before you can prove anything."],
+  ["rails","Two parallel rails never meet. For two thousand years people trusted Euclid on that, until someone chose otherwise and geometry still stood.","Touch the rails","Who chose it that way?","At this layer there are no more tests, only choices. A hatched tile is something you cannot read from inside."],
+  ["tower","Legend has it that Galileo dropped a heavy ball and a light ball from the leaning tower of Pisa. He did not argue. He dropped them.","Drop the two balls","Who tested it, and how many times?","Some things a machine checked step by step, some are only partly tested, and some were wrong."],
+  ["apple","An apple falls. The story goes that Newton watched it and asked something everyone before him had taken for granted.","Touch the apple","Why does it fall?","Big questions start from things everyone can see. At this layer most of the answers are still guesses."]]
+};
+const UI={
+ vi:{
+  eyebrow:"Mọi điều ta tin đều dựa vào một điều khác",h1:"Mọi thứ ta biết đứng trên <em>thứ gì?</em>",
+  lede:"Quả táo rơi, mặt trời mọc, một cộng một bằng hai. Bên dưới mỗi điều hiển nhiên là năm tầng, và ở đáy là vài thứ chưa ai kiểm. Hãy chọn chỗ đứng của bạn.",
+  god_tag:"Ở ngoài vũ trụ",god_h:"Người dựng",god_p:"«Phải có sự sáng.» Bạn bắt đầu từ chỗ chưa có gì và dựng dần lên. Bạn thấy cả những thứ người bên trong không bao giờ thấy, và rút thử được từng viên gạch.",
+  obs_tag:"Ở trong vũ trụ",obs_h:"Người quan sát",obs_p:"Bạn bắt đầu từ một quả táo rơi. Mỗi lần chạm vào một vật là một câu hỏi, và mỗi câu hỏi đưa bạn xuống sâu thêm một tầng.",
+  swap_god:"Đang ở ngoài · đổi vào trong",swap_obs:"Đang ở trong · đổi ra ngoài",other:"English",
+  over_btn:"Xem cả năm tầng",layer:"Tầng",veil:"Bạn không đọc được",g_phys:"Vật lý: vũ trụ",g_num:"Toán: con số",
+  pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",
+  o_back:"Quay lại hành trình",o_restart:"Đi lại từ đầu",o_h1:"Cả năm tầng trong một màn",
+  o_god:"Mặt đất ở trên, đáy ở dưới. Bấm một ô để xem nó dựa vào gì. Rút thử một viên gạch để xem những gì chông chênh theo.",
+  o_obs:"Mặt đất ở trên, đáy ở dưới. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong. Bấm một ô để xem nó dựa vào gì.",
+  legend:"Chú giải, bấm để lọc",labs_h:"Ba trò thử: cùng một thế giới, hai chỗ đứng",labs_p:"Mỗi trò chỉ cho bạn những gì người ở bên trong có. Đổi vai để xem người ở ngoài thấy thêm gì.",
+  foot1:`<strong>Muốn xem phần kỹ thuật.</strong> Phần vật lý nằm ở kho <a href="https://github.com/loveless2001/cut-sim">cut-sim</a>, phần toán nằm ở <a href="${TH}">bài tổng hợp về số nguyên</a>. Mỗi ô đều có đường dẫn riêng tới đúng chỗ.`,
+  foot2:"<strong>Trang này cũng có chỗ chưa kiểm.</strong> Chia thành năm tầng, và nối ô nào dựa vào ô nào, là cách đọc của người làm trang. Chuyện về Newton, Galileo hay con rùa là chuyện kể quen thuộc, không phải sử liệu. Các câu Kinh Thánh được trích gọn làm lời dẫn cho chiều nhìn từ ngoài; trang này không bàn chuyện đức tin. Không cuốn sổ nào chứng minh được rằng nó đã liệt kê đủ.",
+  from_out:"Nhìn từ ngoài",from_in:"Nhìn từ trong",leans:"Dựa vào",holds:"Nâng đỡ",none_below:"Không có gì bên dưới.",none_above:"Chưa có gì dựa vào nó.",
+  try_it:"Thử tận tay",pull:"Rút viên gạch này ra",put:"Đặt lại viên gạch này",put_all:"Đặt lại tất cả",
+  pulled:(a,b)=>`Đang rút ${a} viên gạch. ${b} thứ khác chông chênh theo.`,wobble:"Đang chông chênh vì một viên gạch bên dưới đã bị rút.",
+  unreach:"Từ bên trong, không phép thử nào chạm tới điều này.",tech:"Muốn xem kỹ thuật",close:"Đóng",
+  p_h:"Tám cách chuẩn bị",p_q:"Có tám cách chuẩn bị một hạt. Dụng cụ của bạn càng nhiều quyền thì bạn tách được càng nhiều loại.",
+  p_t0:"Dụng cụ thô: chỉ đọc kết quả",p_t1:"Thêm một bước xử lý trước khi đọc",p_t2:"Thêm bước xử lý, và được chỉnh thêm tùy ý",
+  p_god:"Người ở ngoài thấy số thứ tự của từng chấm. Hai mô hình rất khác nhau chia tám chấm thành các nhóm y hệt. Chúng chỉ lệch nhau một chút ở con số: 0,875 so với 0,854.",
+  p_obs:"Bạn không thấy số thứ tự. Bạn chỉ thấy những chấm nào cho cùng một kết quả.",
+  p_out:n=>`Bạn tách được <b>${n}</b> loại trong 8 cách chuẩn bị.`,p_o:["Cách nào cũng cho kết quả năm ăn năm thua.","Ba cặp vẫn dính nhau: mỗi cặp cho cùng một kết quả.","Mỗi cách có đúng một kiểu chỉnh khiến kết quả trở nên chắc chắn."],
+  b_h:"Hai nút, chưa có số",b_q:"Hai nút A và B bấm nút nào trước cũng như nhau, và ba lần A bằng hai lần B. Bạn có mười lần bấm. Thế giới là một con đường vô tận hay một vòng kín?",
+  b_world:"Người ở ngoài chọn thế giới",b_w:["Đường vô tận","Vòng 61 điểm","Vòng 7 điểm"],b_ua:"hoàn tác A",b_ub:"hoàn tác B",b_reset:"Làm lại",
+  b_obs:"Bạn chỉ biết mình đã bấm gì, và mình có đang đứng ở điểm đã đánh dấu hay không.",
+  b_line:(w,left,home)=>`Đã bấm: ${w||"chưa bấm gì"}<br>Còn ${left} lần. Đang ở điểm đánh dấu: <b>${home?"CÓ":"KHÔNG"}</b>`,
+  b_cancel:"Các lần bấm tự triệt tiêu nhau. Ở thế giới nào cũng vậy.",b_loop:"Bạn về chỗ cũ dù các lần bấm không triệt tiêu. Thế giới này là một vòng kín.",
+  b_out:"Hết lượt mà chưa thấy vòng. Đường vô tận và một vòng đủ lớn vẫn chưa tách được.",
+  b_real:(pos,W,c)=>`Vị trí thật: ${pos} bước nhỏ kể từ điểm đánh dấu${W?`, tức ô ${c} trên vòng ${W}`:""}.`,
+  k_h:"Hai núm vặn",k_q:"Chiếc máy có một núm cho số 2 và một núm cho số 3, và nó giữ đúng phép nhân. Mỗi phép cộng bạn bắt nó tôn trọng sẽ khóa bớt các núm.",
+  k_god:"Mỗi phép cộng là một ràng buộc lên hai núm. Càng nhiều ràng buộc, càng ít chỗ để vặn.",k_obs:"Bạn chỉ thấy máy còn nhúc nhích được theo bao nhiêu kiểu.",
+  k_2:"Chưa có phép thử nào. Cả hai núm vặn tự do.",k_1:t=>`Còn <b>một hướng</b> vặn tự do${t?`, cộng thêm <b>${t} vị trí kẹt</b> mà cách tính thông thường không thấy`:""}.`,
+  k_s:n=>`Không còn hướng tự do nào, nhưng còn <b>${n} vị trí kẹt</b>.`,k_0:"Máy bị <b>khóa hẳn</b>. Chỉ còn cách đọc đúng."
+ },
+ en:{
+  eyebrow:"Everything we believe leans on something else",h1:"What does everything we know <em>stand on?</em>",
+  lede:"An apple falls, the sun comes up, one plus one is two. Under every obvious thing there are five layers, and at the bottom a few things nobody has checked. Choose where you stand.",
+  god_tag:"Outside the universe",god_h:"The builder",god_p:"“Let there be light.” You start with nothing and build upward. You see what nobody inside will ever see, and you can pull out any brick to test it.",
+  obs_tag:"Inside the universe",obs_h:"The observer",obs_p:"You start with a falling apple. Every object you touch raises a question, and every question takes you one layer deeper.",
+  swap_god:"You are outside · go inside",swap_obs:"You are inside · go outside",other:"Tiếng Việt",
+  over_btn:"See all five layers",layer:"Layer",veil:"You cannot read this",g_phys:"Physics: the universe",g_num:"Maths: numbers",
+  pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",
+  o_back:"Back to the journey",o_restart:"Start over",o_h1:"All five layers on one screen",
+  o_god:"The surface is at the top, bedrock at the bottom. Press a tile to see what it leans on. Pull out a brick to see what wobbles.",
+  o_obs:"The surface is at the top, bedrock at the bottom. A hatched tile is something you cannot read from inside. Press a tile to see what it leans on.",
+  legend:"Key, press to filter",labs_h:"Three things to try: one world, two places to stand",labs_p:"Each one gives you only what someone inside has. Switch roles to see what the outsider sees on top of that.",
+  foot1:`<strong>For the technical side.</strong> The physics lives in the <a href="https://github.com/loveless2001/cut-sim">cut-sim</a> repository, and the maths in the <a href="${TH}">summary on the integers</a> (in Vietnamese). Every tile links to its exact place.`,
+  foot2:"<strong>This page has unchecked parts too.</strong> Splitting things into five layers, and deciding which tile leans on which, is the page maker's reading. The stories about Newton, Galileo and the turtle are familiar tales, not history. The Bible verses are abridged and used as narration for the view from outside; this page takes no position on faith. No ledger can prove that it has listed everything.",
+  from_out:"Seen from outside",from_in:"Seen from inside",leans:"Leans on",holds:"Holds up",none_below:"Nothing underneath.",none_above:"Nothing leans on it yet.",
+  try_it:"Try it yourself",pull:"Pull this brick out",put:"Put this brick back",put_all:"Put everything back",
+  pulled:(a,b)=>`${a} brick${a>1?"s":""} pulled. ${b} other thing${b===1?"":"s"} wobbling.`,wobble:"Wobbling because a brick underneath was pulled.",
+  unreach:"From inside, no test can reach this.",tech:"Technical version",close:"Close",
+  p_h:"Eight preparations",p_q:"There are eight ways to prepare a particle. The more your instrument is allowed to do, the more kinds you can tell apart.",
+  p_t0:"Crude instrument: read the result only",p_t1:"Add one processing step before reading",p_t2:"Add the step, and adjust freely as well",
+  p_god:"The outsider sees each dot's number. Two very different models sort the eight dots into exactly the same groups. They differ only slightly in the figure: 0.875 against 0.854.",
+  p_obs:"You see no numbers. You only see which dots give the same result.",
+  p_out:n=>`You can tell <b>${n}</b> kind${n>1?"s":""} apart among the 8 preparations.`,p_o:["Every one gives a fifty-fifty result.","Three pairs still stick together: each pair gives the same result.","Each one has exactly one adjustment that makes the result certain."],
+  b_h:"Two buttons, no numbers yet",b_q:"Buttons A and B can be pressed in either order, and A three times equals B twice. You get ten presses. Is the world an endless road or a closed ring?",
+  b_world:"The outsider picks the world",b_w:["Endless road","Ring of 61 points","Ring of 7 points"],b_ua:"undo A",b_ub:"undo B",b_reset:"Reset",
+  b_obs:"You know only what you pressed, and whether you are standing on the marked point.",
+  b_line:(w,left,home)=>`Pressed: ${w||"nothing yet"}<br>${left} left. On the marked point: <b>${home?"YES":"NO"}</b>`,
+  b_cancel:"Your presses cancelled out. That happens in every world.",b_loop:"You are back where you started though the presses do not cancel. This world is a closed ring.",
+  b_out:"Out of presses and no loop found. An endless road and a large enough ring are still indistinguishable.",
+  b_real:(pos,W,c)=>`True position: ${pos} small steps from the marked point${W?`, which is cell ${c} on the ring of ${W}`:""}.`,
+  k_h:"Two dials",k_q:"The machine has one dial for the number 2 and one for the number 3, and it keeps multiplication right. Each addition you make it respect locks the dials further.",
+  k_god:"Each addition is one constraint on the two dials. The more constraints, the less room to turn.",k_obs:"You only see in how many ways the machine can still move.",
+  k_2:"No test yet. Both dials turn freely.",k_1:t=>`<b>One direction</b> still turns freely${t?`, plus <b>${t} stuck positions</b> that ordinary arithmetic does not see`:""}.`,
+  k_s:n=>`No free direction is left, but there are still <b>${n} stuck positions</b>.`,k_0:"The machine is <b>fully locked</b>. Only the correct reading remains."
+ }
+};
+
+const SAY={vi:SAY_VI,en:SAY_EN};
+const ICON={
+ split:'<circle cx="60" cy="60" r="40"/><path d="M8 60h104"/><g class="a-rise" opacity=".6"><path d="M32 42c6-6 12 6 18 0s12 6 18 0 12 6 18 0"/></g><path d="M32 80c6-6 12 6 18 0s12 6 18 0 12 6 18 0" opacity=".6"/>',
+ spark:'<g class="a-pulse"><circle class="ink" cx="60" cy="60" r="6"/><path d="M60 30v-12M60 102V90M30 60H18M102 60H90M39 39l-9-9M81 81l9 9M39 81l-9 9M81 39l9-9"/></g>',
+ coin:'<g class="a-flip"><circle cx="60" cy="60" r="36"/><path class="ink" d="M60 24a36 36 0 0 1 0 72z"/></g>',
+ dice:'<g class="a-wob"><rect x="26" y="26" width="68" height="68" rx="13"/><circle class="ink" cx="43" cy="43" r="5"/><circle class="ink" cx="77" cy="43" r="5"/><circle class="ink" cx="60" cy="60" r="5"/><circle class="ink" cx="43" cy="77" r="5"/><circle class="ink" cx="77" cy="77" r="5"/></g>',
+ pendulum:'<path d="M28 14h64"/><g class="a-swing"><path d="M60 14v68"/><circle class="ink" cx="60" cy="92" r="11"/></g>',
+ eye:'<path d="M8 60c16-24 35-35 52-35s36 11 52 35c-16 24-35 35-52 35S24 84 8 60z"/><circle cx="60" cy="60" r="15"/><circle class="ink a-pulse" cx="60" cy="60" r="6"/>',
+ turtle:'<path d="M22 66a38 32 0 0 1 76 0z"/><path d="M42 48l18-12 18 12M60 36v30" opacity=".55"/><circle cx="106" cy="62" r="8"/><path d="M34 66v12M52 66v12M70 66v12M88 66v12M22 66l-10 5"/><g opacity=".45"><path d="M34 96a26 18 0 0 1 52 0z"/><circle cx="92" cy="93" r="5"/></g><path d="M48 112h24" opacity=".25"/>',
+ sun:'<path d="M6 92h108"/><g class="a-rise"><path d="M30 92a30 30 0 0 1 60 0"/><path d="M60 46V32M27 59l-10-10M93 59l10-10M14 80H2M118 80h-12"/></g>',
+ rails:'<path d="M6 44h108M6 78h108"/><path d="M20 34v54M42 34v54M64 34v54M86 34v54M106 34v54" opacity=".45"/>',
+ tower:'<g transform="rotate(7 50 106)"><rect x="34" y="22" width="30" height="84"/><path d="M34 43h30M34 64h30M34 85h30"/></g><path d="M12 106h96"/><circle class="ink a-drop" cx="88" cy="26" r="8"/><circle class="ink a-drop" cx="106" cy="26" r="4"/>',
+ apple:'<g class="a-fall"><path d="M60 42c-14-12-36-4-36 20 0 22 16 40 26 40 5 0 6-3 10-3s5 3 10 3c10 0 26-18 26-40 0-24-22-32-36-20z"/><path d="M60 42c0-10 4-18 12-22"/><path class="ink" d="M63 31c8-9 18-7 21-5-4 9-15 11-21 5z"/></g>'
+};
+
+const LAB={phase:"lab-phase",field:"lab-phase",twobtn:"lab-btn",unit:"lab-btn",ring:"lab-btn",zaxis:"lab-btn",knobs:"lab-knob",collapse:"lab-knob",classify:"lab-knob"};
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const kids=id=>N.filter(n=>n.d.includes(id));
+const $=s=>document.querySelector(s);
+const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const st={mode:"intro",role:"god",lang:"vi",L:0,open:new Set(),removed:new Set(),filter:null,card:null,busy:false};
+try{if(localStorage.getItem("bdgd-lang")==="en")st.lang="en"}catch(e){}
+const order=()=>st.role==="god"?[0,1,2,3,4]:[4,3,2,1,0];
+// ----- words in the current language
+const en=()=>st.lang==="en";
+const tr=k=>UI[st.lang][k];
+const sName=s=>(en()?EN.status:STATUS)[s][0],sDesc=s=>(en()?EN.status:STATUS)[s][1];
+const lay=(L,i)=>(en()?EN.layers:LAYERS)[L][i];
+const nx=(n,f)=>en()?EN.n[n.id]["tgoe".indexOf(f)]:n[f];
+
+function nodeEl(n,i){
+  const b=document.createElement("button");b.className="node"+(n.v?" veil":"");b.dataset.id=n.id;b.dataset.s=n.s;
+  if(i!==undefined){b.classList.add("pop");b.style.setProperty("--i",i)}
+  b.innerHTML=`<span class="chip" data-s="${n.s}">${sName(n.s)}</span><h3>${nx(n,"t")}</h3><span class="veiltag">${tr("veil")}</span>`;
+  b.addEventListener("click",()=>openCard(n.id));
+  return b;
+}
+function fallen(){
+  const f=new Set(st.removed);let grew=true;
+  while(grew){grew=false;for(const n of N)if(!f.has(n.id)&&n.d.some(d=>f.has(d))){f.add(n.id);grew=true}}
+  return f;
+}
+function marks(){
+  const f=fallen();
+  document.querySelectorAll(".node").forEach(el=>{
+    const id=el.dataset.id;
+    el.classList.toggle("removed",st.removed.has(id));
+    el.classList.toggle("fallen",f.has(id)&&!st.removed.has(id));
+    el.classList.toggle("dim",st.mode==="over"&&!!st.filter&&byId[id].s!==st.filter);
+  });
+}
+
+// ---------- scenes ----------
+function fillField(animate){
+  const fld=$("#field"),L=st.L;fld.innerHTML="";
+  if(!st.open.has(L)){                       // not opened yet: one object to touch
+    const S=SAY[st.lang][st.role][L],b=document.createElement("button");b.className="thing";b.setAttribute("aria-label",S[2]);
+    b.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[S[0]]}</svg><span class="hint">${S[2]}</span>`;
+    b.onclick=()=>{st.open.add(L);burst();scene(true)};
+    fld.appendChild(b);return;
+  }
+  const groups=L<2?[["root",""]]:[["phys",tr("g_phys")],["num",tr("g_num")]];
+  const wrap=document.createElement("div");wrap.className="groups"+(L<2?"":" two");
+  let i=0;
+  for(const [T,label] of groups){
+    const g=document.createElement("div");g.className="group";
+    if(label)g.innerHTML=`<h3>${label}</h3>`;
+    const box=document.createElement("div");box.className="nodes";
+    for(const n of N.filter(n=>n.L===L&&n.T===T))box.appendChild(nodeEl(n,animate?i++:undefined));
+    g.appendChild(box);wrap.appendChild(g);
+  }
+  fld.appendChild(wrap);
+  // never leave a concept invisible if the animation is paused (background tab, throttled frame)
+  if(animate)setTimeout(()=>wrap.querySelectorAll(".pop").forEach(e=>e.classList.remove("pop")),1600);
+}
+function scene(animate){
+  document.body.dataset.mode=st.mode;
+  document.body.classList.toggle("obs",st.role==="obs");
+  const L=st.L,o=order(),i=o.indexOf(L),opened=st.open.has(L),S=SAY[st.lang][st.role][L];
+  const swap=tr(st.role==="god"?"swap_god":"swap_obs");
+  $("#swap").textContent=swap;$("#o-swap").textContent=swap;
+  $("#where").innerHTML=`${tr("layer")} ${L} · <b>${lay(L,0)}</b>`;
+  $("#say").innerHTML=opened?`<b>${S[3]}</b>${S[4]}`:S[1];
+  $("#next").hidden=!opened;
+  $("#next").textContent=i===4?tr("see_all"):tr(st.role==="god"?"up_to":"down_to")(o[i+1]);
+  $("#back").textContent=i===0?tr("pick_again"):tr("back_to")(o[i-1]);
+  const g=$("#gauge");g.innerHTML="";
+  for(let k=4;k>=0;k--){
+    const li=document.createElement("li"),b=document.createElement("button");
+    b.textContent=k;b.title=lay(k,0);b.setAttribute("aria-label",tr("layer")+" "+k+": "+lay(k,0));
+    if(st.open.has(k))b.classList.add("seen");
+    if(k===L)b.setAttribute("aria-current","true");
+    b.onclick=()=>travel(k);li.appendChild(b);g.appendChild(li);
+  }
+  fillField(animate);marks();
+  if(REDUCED)frame();
+}
+function travel(L,then){
+  if(st.busy)return;
+  if(L===st.L){then&&then();return}
+  const up=L>st.L,fld=$("#field");
+  if(REDUCED){st.L=L;scene(false);then&&then();return}
+  st.busy=true;warp=1;warpDir=up?1:-1;
+  fld.className=up?"out-down":"out-up";          // we rise, so the layer we leave sinks
+  setTimeout(()=>{
+    st.L=L;scene(false);
+    fld.className="snap "+(up?"out-up":"out-down");void fld.offsetWidth;fld.className="";
+    setTimeout(()=>{st.busy=false;then&&then()},440);
+  },460);
+}
+$("#next").onclick=()=>{const o=order(),i=o.indexOf(st.L);i===4?toOver():travel(o[i+1])};
+$("#back").onclick=()=>{const o=order(),i=o.indexOf(st.L);if(i===0){st.mode="intro";scene(false)}else travel(o[i-1])};
+function start(role){st.role=role;st.mode="layer";st.L=order()[0];warp=1;warpDir=role==="god"?1:-1;scene(false);labs()}
+$("#pick-god").onclick=()=>start("god");
+$("#pick-obs").onclick=()=>start("obs");
+function swapRole(){st.role=st.role==="god"?"obs":"god";if(st.role==="obs")st.removed.clear();scene(false);over();labs()}
+$("#swap").onclick=swapRole;$("#o-swap").onclick=swapRole;
+
+// ---------- all five layers on one screen ----------
+function buildMap(){
+  const map=$("#map");
+  map.innerHTML=`<div class="cols"><div></div><div>${tr("g_phys")}</div><div>${tr("g_num")}</div></div>`;
+  for(let L=4;L>=0;L--){
+    const row=document.createElement("div");row.className="layer";
+    row.innerHTML=`<div class="depth"><strong>${L}</strong><b>${lay(L,0)}</b>${lay(L,1)}</div>`;
+    for(const T of L<2?["root"]:["phys","num"]){
+      const c=document.createElement("div");c.className="cell "+T;
+      for(const n of N.filter(n=>n.L===L&&n.T===T))c.appendChild(nodeEl(n));
+      row.appendChild(c);
+    }
+    map.appendChild(row);
+  }
+  const legend=$("#legend");legend.innerHTML="";legend.setAttribute("aria-label",tr("legend"));
+  for(const k in STATUS){
+    const b=document.createElement("button");b.className="chip";b.dataset.s=k;b.title=sDesc(k);
+    b.innerHTML=`${sName(k)} <b>${N.filter(n=>n.s===k).length}</b>`;
+    b.onclick=()=>{st.filter=st.filter===k?null:k;over()};
+    legend.appendChild(b);
+  }
+}
+function over(){
+  $("#legend").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===st.filter));
+  $("#o-note").textContent=tr(st.role==="god"?"o_god":"o_obs");
+  marks();
+}
+function toOver(lab){
+  st.mode="over";document.body.dataset.mode="over";over();labs();
+  const t=lab?document.getElementById(lab):null;
+  if(t)t.scrollIntoView({block:"start"});else $("#over").scrollTop=0;
+}
+$("#to-over").onclick=()=>toOver();
+$("#o-back").onclick=()=>{st.mode="layer";scene(false)};
+$("#o-restart").onclick=()=>{st.open.clear();st.removed.clear();st.filter=null;st.mode="intro";scene(false);over()};
+
+// ---------- the card for one concept ----------
+const card=$("#card");
+function openCard(id){
+  st.card=id;const n=byId[id],f=fallen(),ks=kids(id);
+  const link=m=>`<li><button data-go="${m.id}" data-s="${m.s}">${nx(m,"t")}</button></li>`;
+  let h=`<div class="sheet" data-s="${n.s}">
+    <div class="top"><span class="mono who">${tr(st.role==="god"?"from_out":"from_in")} · ${tr("layer")} ${n.L}</span><button class="x" id="c-x" aria-label="${tr("close")}">×</button></div>
+    <span class="chip" data-s="${n.s}">${sName(n.s)}</span>
+    <h2 id="card-title">${nx(n,"t")}</h2>
+    <p>${nx(n,st.role==="god"?"g":"o")}</p>
+    <p class="meaning">${sDesc(n.s)}.</p>`;
+  if(st.role==="obs"&&n.v)h+=`<p class="fall">${tr("unreach")}</p>`;
+  if(f.has(id)&&!st.removed.has(id))h+=`<p class="fall">${tr("wobble")}</p>`;
+  h+=`<div class="rel"><h4>${tr("leans")}</h4><ul>${n.d.length?n.d.map(d=>link(byId[d])).join(""):`<li>${tr("none_below")}</li>`}</ul></div>
+      <div class="rel"><h4>${tr("holds")}</h4><ul>${ks.length?ks.map(link).join(""):`<li>${tr("none_above")}</li>`}</ul></div><div class="acts">`;
+  if(LAB[id])h+=`<button class="btn ghost" id="c-lab">${tr("try_it")}</button>`;
+  if(st.role==="god")h+=st.removed.has(id)?`<button class="btn ghost" id="c-put">${tr("put")}</button>`:`<button class="btn ghost warn" id="c-pull">${tr("pull")}</button>`;
+  if(st.removed.size)h+=`<button class="btn ghost" id="c-all">${tr("put_all")}</button>`;
+  h+=`</div>`;
+  if(st.removed.size)h+=`<p class="fall">${tr("pulled")(st.removed.size,[...f].filter(x=>!st.removed.has(x)).length)}</p>`;
+  h+=`<div class="ev">${tr("tech")}: ${n.u?`<a href="${n.u}">${nx(n,"e")}</a>`:nx(n,"e")}</div></div>`;
+  card.innerHTML=h;card.hidden=false;
+  const on=(s,fn)=>{const e=card.querySelector(s);if(e)e.onclick=fn};
+  on("#c-x",closeCard);
+  on("#c-pull",()=>{st.removed.add(id);marks();openCard(id)});
+  on("#c-put",()=>{st.removed.delete(id);marks();openCard(id)});
+  on("#c-all",()=>{st.removed.clear();marks();openCard(id)});
+  on("#c-lab",()=>{closeCard();toOver(LAB[id])});
+  card.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const t=byId[b.dataset.go];closeCard();
+    if(st.mode==="over")openCard(t.id);
+    else{st.open.add(t.L);travel(t.L,()=>openCard(t.id))}
+  });
+  card.querySelector("#c-x").focus();
+}
+function closeCard(){card.hidden=true;st.card=null}
+card.addEventListener("click",e=>{if(e.target===card)closeCard()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden)closeCard()});
+
+// ---------- language ----------
+function applyLang(){
+  document.documentElement.lang=st.lang;document.title=st.lang==="en"?"The map of assumptions":"Bản đồ giả định";
+  document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=tr(e.dataset.t));
+  document.querySelectorAll(".langbtn").forEach(b=>b.textContent=tr("other"));
+  [...$("#world").options].forEach((o,i)=>o.textContent=tr("b_w")[i]);
+  buildMap();scene(false);over();labs();
+  if(st.card)openCard(st.card);
+}
+document.querySelectorAll(".langbtn").forEach(b=>b.onclick=()=>{
+  st.lang=en()?"vi":"en";try{localStorage.setItem("bdgd-lang",st.lang)}catch(e){}
+  applyLang();
+});
+
+// ---------- the sky behind: one cloud of points that forms a new thing at every step ----------
+// shape 0 a single point · 1 the bang · 2 two clouds · 3 a galaxy and a lattice · 4 a black hole · 5 the night sky · 6 intro galaxy
+const cv=$("#fx"),cx=cv.getContext("2d");let W=0,H=0,P=[],warp=0,warpDir=1,fxMode=-1,shape=6,flash=0,last=0;const T0=performance.now();
+function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+function seed(){P=Array.from({length:820},(_,i)=>({hx:Math.random(),hy:Math.random(),a:Math.random()*6.283,r:Math.random(),n:Math.random()-.5,k:i%2,arm:(i>>1)%2,gi:(i>>1)%36}))}
+function burst(){flash=1}
+function spiral(p,t,x,y,Rg,w){const rr=Rg*(.04+.96*p.r),th=p.arm*Math.PI+2.7*Math.log(1+4*p.r)+t*w+p.n*.9*(1-p.r*.5);return [x+rr*Math.cos(th),y+rr*Math.sin(th)*.55]}
+function at(s,p,t,R){
+  const mx=W/2,my=H*.45;
+  switch(s){
+    case 0:return [mx+Math.cos(p.a)*3*p.r,my+Math.sin(p.a)*3*p.r];
+    case 1:return [p.hx*W+Math.sin(t*.1+p.a)*9,p.hy*H+Math.cos(t*.08+p.a)*9];
+    case 2:{const rr=R*.5*Math.pow(p.r,.7),th=p.a+t*.06*(p.k?1:-1);return [W*(p.k?.69:.31)+rr*Math.cos(th),my+rr*Math.sin(th)*.8]}
+    case 3:if(!p.k)return spiral(p,t,W*.29,my,R*.66,.12);
+      {const g=R*.17,c=p.gi%6,r=p.gi/6|0;return [W*.72+(c-2.5)*g+p.n*4,my+(r-2.5)*g+Math.sin(t+p.a)*2]}
+    case 4:{const Rb=R*.2,rr=Rb*(1.35+2.7*Math.pow(p.r,1.5)),th=p.a+t*1.1/Math.pow(rr/Rb,1.5);return [mx+rr*Math.cos(th),my+rr*Math.sin(th)*.27,Math.sin(th)>0]}
+    case 5:return [p.hx*W,p.hy*H*.8];
+    default:return spiral(p,t,W*.74,H*.5,R*1.1,.05);
+  }
+}
+function glow(x,y,r,rgb,a){if(a<=.01)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r)}
+function frame(){
+  if(st.mode!=="over"&&W){
+    const t=(performance.now()-T0)/1000,dt=Math.min(.3,t-last),R=Math.min(W,H)*.42,mx=W/2,my=H*.45;
+    last=t;
+    const goal=st.mode==="intro"?6:st.L+(st.open.has(st.L)?1:0);
+    if(goal===6||shape>5.01){if(shape!==goal){shape=goal;flash=Math.max(flash,.5)}}
+    else shape+=(goal-shape)*(REDUCED?1:1-Math.exp(-dt*2.3));
+    const near=k=>Math.max(0,1-Math.abs(shape-k)),hole=near(4),sky=near(5),gal=near(3),dot=Math.max(0,1-shape);
+    cx.globalCompositeOperation="source-over";cx.globalAlpha=1;cx.fillStyle="rgba(8,11,16,.42)";cx.fillRect(0,0,W,H);
+    cx.globalCompositeOperation="lighter";
+    glow(mx,my,70,"255,244,225",dot*.34);
+    glow(W*.29,my,R*.24,"255,226,190",gal*.13);
+    if(shape===6)glow(W*.74,H*.5,R*.34,"255,226,190",.1);
+    glow(mx,my,R*.95,"255,150,90",hole*.05);
+    const streak=warp>0?warpDir*24*Math.sin(Math.PI*warp):0;
+    const pass=front=>{
+      for(const p of P){
+        const s=shape===6?6:Math.min(5,Math.max(0,shape+(p.r-.5)*.45)),i=Math.floor(s),f=s-i;
+        let A=at(i,p,t,R),x=A[0],y=A[1],fr=A[2];
+        if(f>0){const B=at(i+1,p,t,R),e=f*f*(3-2*f);x+=(B[0]-x)*e;y+=(B[1]-y)*e;if(f>.5)fr=B[2]}
+        if((hole>.35&&!!fr)!==front)continue;
+        const hot=hole>.5,tw=sky>.5?.55+.45*Math.sin(t*2+p.a*7):1;
+        cx.fillStyle=hot?(p.r<.22?"#fff1d6":p.r<.6?"#ffae6b":"#f07ab4"):(p.k&&(shape===6?p.r>.6:shape>1.5)?"#f07ab4":"#cfdcff");
+        cx.globalAlpha=(.3+.6*Math.abs(p.n)*2)*tw*(shape===6?.7:1);
+        const z=hot?1+1.6*(1-p.r):.9+2.2*Math.abs(p.n);
+        streak?cx.fillRect(x,y,1,streak*(.4+p.hx)):cx.fillRect(x-z/2,y-z/2,z,z);
+      }
+    };
+    pass(false);
+    if(hole>.02){                                   // the black hole: a dark disc with a thin bright ring; half the disc passes in front of it
+      const rb=R*.2*1.2;
+      cx.globalCompositeOperation="source-over";cx.globalAlpha=hole;cx.fillStyle="#04060a";
+      cx.beginPath();cx.arc(mx,my,rb,0,6.3);cx.fill();
+      cx.globalCompositeOperation="lighter";cx.strokeStyle="#ffc79a";cx.lineWidth=2;cx.shadowColor="#ff9c5a";cx.shadowBlur=26;
+      cx.beginPath();cx.arc(mx,my,rb+1,0,6.3);cx.stroke();cx.shadowBlur=0;
+    }
+    pass(true);
+    if(sky>.02){                                    // the surface: a horizon to stand on, and figures drawn between stars
+      cx.globalCompositeOperation="lighter";cx.strokeStyle="#cfdcff";cx.lineWidth=.7;
+      for(let i=0;i<54;i++){const a=P[i],b=P[i+1],d=Math.hypot((a.hx-b.hx)*W,(a.hy-b.hy)*H*.8);
+        if(d<170){cx.globalAlpha=sky*.3;cx.beginPath();cx.moveTo(a.hx*W,a.hy*H*.8);cx.lineTo(b.hx*W,b.hy*H*.8);cx.stroke()}}
+      const Rh=Math.max(W,H)*1.5;
+      cx.globalCompositeOperation="source-over";cx.globalAlpha=sky;cx.fillStyle="#05080c";
+      cx.beginPath();cx.arc(mx,H*.86+Rh,Rh,0,6.3);cx.fill();
+      cx.strokeStyle="#9fc2ff";cx.lineWidth=1.5;cx.shadowColor="#6fa6f2";cx.shadowBlur=30;
+      cx.beginPath();cx.arc(mx,H*.86+Rh,Rh,Math.PI*1.2,Math.PI*1.8);cx.stroke();cx.shadowBlur=0;
+    }
+    if(flash>0){cx.globalCompositeOperation="lighter";cx.globalAlpha=1;glow(mx,my,Math.max(W,H)*(1.1-flash*.7),"255,240,225",flash*.28);flash=Math.max(0,flash-dt*1.4)}
+    cx.globalAlpha=1;cx.globalCompositeOperation="source-over";
+    if(warp>0)warp=Math.max(0,warp-dt/.85);
+  }
+  if(!REDUCED)requestAnimationFrame(frame);
+}
+addEventListener("resize",()=>{size()});
+
+
+// ================= three things to try =================
+// 1. eight preparations: more access splits more groups
+const TICKET=[8,7,4,1,0,1,4,7];let acc=0;
+const CLS=["var(--s-checked)","var(--s-conj)","var(--s-machine)","var(--s-inherit)","var(--s-choice)","var(--s-gap)","var(--s-paper)","var(--s-debt)"];
+function phase(){
+  const key=k=>acc===0?0:acc===1?TICKET[k]:k;
+  const keys=[...new Set([...Array(8).keys()].map(key))];
+  let s="";
+  for(let k=0;k<8;k++){
+    const a=-Math.PI/2+k*Math.PI/4,x=150+68*Math.cos(a),y=95+68*Math.sin(a);
+    s+=`<circle cx="${x}" cy="${y}" r="13" fill="${CLS[keys.indexOf(key(k))]}"/>`;
+    if(st.role==="god")s+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="var(--paper)">${k}</text>`;
+  }
+  $("#phase-svg").innerHTML=s;
+  $("#phase-out").innerHTML=tr("p_out")(keys.length)+"<br>"+tr("p_o")[acc];
+  document.querySelectorAll("#lab-phase .tabs button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===acc));
+}
+document.querySelectorAll("#lab-phase .tabs button").forEach(b=>b.onclick=()=>{acc=+b.dataset.a;phase()});
+
+// 2. two buttons: A is two small steps, B is three
+const BUDGET=10;let pos=0,word=[];
+const NAME={"2":"A","3":"B","-2":"A⁻¹","-3":"B⁻¹"};
+function btn(){
+  const W=+$("#world").value,cell=W?((pos%W)+W)%W:0,home=W?cell===0:pos===0,left=BUDGET-word.length;
+  document.querySelectorAll("#lab-btn [data-m]").forEach(b=>b.disabled=left===0);
+  let o=tr("b_line")(word.join(" "),left,home);
+  if(word.length&&home)o+="<br>"+tr(pos===0?"b_cancel":"b_loop");
+  else if(left===0)o+="<br>"+tr("b_out");
+  if(st.role==="god")o+="<br>"+tr("b_real")(pos,W,cell);
+  $("#btn-out").innerHTML=o;
+  let s="";
+  if(W){
+    for(let i=0;i<W;i++){const a=-Math.PI/2+i*2*Math.PI/W,x=150+50*Math.cos(a),y=60+50*Math.sin(a);
+      s+=`<circle cx="${x}" cy="${y}" r="${i===cell?6:W>20?1.8:3.5}" fill="${i===cell?"var(--accent)":i===0?"var(--ink)":"var(--line)"}"/>`}
+  }else{
+    s+=`<line x1="6" y1="60" x2="294" y2="60" stroke="var(--line)"/>`;
+    for(let i=-30;i<=30;i++){const x=150+i*4.7;s+=`<line x1="${x}" y1="${i%5?57:53}" x2="${x}" y2="${i%5?63:67}" stroke="${i===0?"var(--ink)":"var(--muted)"}" stroke-width="${i===0?2:1}"/>`}
+    s+=`<circle cx="${150+pos*4.7}" cy="60" r="6" fill="var(--accent)"/>`;
+  }
+  $("#btn-svg").innerHTML=s;
+}
+document.querySelectorAll("#lab-btn [data-m]").forEach(b=>b.onclick=()=>{if(word.length<BUDGET){pos+=+b.dataset.m;word.push(NAME[b.dataset.m]);btn()}});
+$("#btn-reset").onclick=()=>{pos=0;word=[];btn()};
+$("#world").onchange=()=>{pos=0;word=[];btn()};
+
+// 3. two dials: what is left of ℤ² after the chosen additions (invariant factors of a k×2 integer matrix)
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+function knob(){
+  const rows=[...document.querySelectorAll("#lab-knob input:checked")].map(i=>i.dataset.r.split(",").map(Number));
+  const d1=rows.flat().reduce(gcd,0);let m=0;
+  for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++)m=gcd(m,rows[i][0]*rows[j][1]-rows[i][1]*rows[j][0]);
+  const inv=d1===0?[]:m===0?[d1]:[d1,m/d1],free=2-inv.length,stuck=inv.reduce((a,b)=>a*b,1);
+  $("#knob-out").innerHTML=free===2?tr("k_2"):free===1?tr("k_1")(stuck>1?stuck:0):stuck>1?tr("k_s")(stuck):tr("k_0");
+}
+document.querySelectorAll("#lab-knob input").forEach(i=>i.onchange=knob);
+function labs(){phase();btn();knob()}
+
+// ---------- boot (keeps a viewer's place across a republish) ----------
+function boot(s){
+  if(s&&s.role){st.role=s.role;st.mode=s.mode||"intro";st.L=s.L||0;st.open=new Set(s.open||[]);st.removed=new Set(s.removed||[]);if(s.lang)st.lang=s.lang}
+  size();seed();applyLang();
+  if(!REDUCED)frame();
+  if(st.mode==="over")toOver();
+}
+window.claude?.hot?.snapshot?.(()=>({role:st.role,mode:st.mode,L:st.L,lang:st.lang,open:[...st.open],removed:[...st.removed]}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

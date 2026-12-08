@@ -1,0 +1,22 @@
+name = "assumption-map"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+
+[[lean_lib]]
+name = "Proofs"
+srcDir = "lean"
+roots = [
+  "Cocycle",
+  "Compatibility",
+  "HaiNut",
+  "KnobClassification",
+  "PositiveBranches",
+  "StepsAndScale",
+  "SumProductNetworks",
+  "Unification",
+]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.1"

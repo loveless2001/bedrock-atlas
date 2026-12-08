@@ -1,0 +1,82 @@
+{
+  "search": {
+    "relations_after_fixing_two": 10,
+    "pairs": 45,
+    "full_rank_at_standard_reading": 42,
+    "finite_box_matches": [
+      {
+        "relations": [
+          [
+            1,
+            15,
+            16
+          ],
+          [
+            3,
+            5,
+            8
+          ]
+        ],
+        "other_integer_pairs": [
+          [
+            5,
+            3
+          ]
+        ]
+      }
+    ]
+  },
+  "smith": [
+    1,
+    1,
+    2
+  ],
+  "jacobian_A": [
+    [
+      -1,
+      0,
+      0
+    ],
+    [
+      -12,
+      1,
+      1
+    ],
+    [
+      -32,
+      5,
+      3
+    ]
+  ],
+  "extra_row": [
+    1,
+    1,
+    -1
+  ],
+  "lift_tests": 32,
+  "8_to_16": {
+    "A": {
+      "1": [],
+      "3": [
+        3,
+        11
+      ],
+      "5": [
+        5,
+        13
+      ],
+      "7": []
+    },
+    "B": {
+      "3": [
+        3,
+        11
+      ],
+      "7": []
+    }
+  },
+  "nonsymmetric_other_5_and_7": [
+    3.0773837106674353,
+    8.922616289332565
+  ]
+}
