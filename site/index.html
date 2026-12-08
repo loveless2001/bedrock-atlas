@@ -76,6 +76,12 @@ body:not([data-mode="over"]) #over{display:none}
 .thing{margin:auto;border:0;background:none;display:grid;gap:16px;justify-items:center;text-align:center;padding:10px}
 .thing svg{width:clamp(120px,24vh,200px);height:auto;stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 20px rgba(240,122,180,.5));transition:transform .25s,stroke .2s;overflow:visible}
 .thing svg .ink{fill:var(--ink);stroke:none}
+.thing.draw svg{width:clamp(180px,32vh,280px);touch-action:none;cursor:crosshair}
+.thing.draw:hover svg{transform:none;stroke:var(--ink)}
+.thing .drawn{stroke:var(--accent);stroke-width:3.5}
+.thing.done .drawn{filter:drop-shadow(0 0 7px var(--accent))}
+.thing.nudge .hint{animation:nudge .4s}
+@keyframes nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .thing:hover svg{stroke:var(--accent);transform:scale(1.07)}
 .thing .hint{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:var(--accent);border-radius:999px;padding:6px 16px;animation:beat 1.8s ease-in-out infinite}
 @keyframes beat{50%{box-shadow:0 0 0 9px rgba(240,122,180,0)}0%,100%{box-shadow:0 0 0 0 rgba(240,122,180,.55)}}
@@ -453,13 +459,13 @@ const SAY_VI={
  god:[
   ["spark","«Ban đầu có Ngôi Lời.» (Giăng 1:1). Chưa có gì cả, chỉ có một điểm sáng chờ một lời.","Phán: phải có sự sáng","Trước cả ánh sáng, đã phải có gì?","Một lời để phán, và một cái ban đầu để có trước có sau. Không ai dựng ra hai thứ này."],
   ["coin","«Đức Chúa Trời phân sáng ra cùng tối.» (Sáng thế ký 1:4). Việc đầu tiên sau ánh sáng là tách một thành hai.","Phân sáng với tối","Cần những gì để biết được một điều?","Bạn chưa tạo ra vật nào. Bạn mới cho phép vài việc: phân biệt, nhớ, xâu chuỗi, thử lại."],
-  ["split","«Ngài làm nên khoảng không, phân rẽ nước ở dưới với nước ở trên.» (Sáng thế ký 1:7). Đến đây hết suy ra được: phải chọn chỗ vạch đường ranh.","Vạch đường ranh","Vạch ở đâu, và ai bảo phải vạch ở đó?","Bên vật lý: một vũ trụ lượng tử và hai con rùa. Bên toán: hai nút bấm và một con đường vô tận."],
+  ["split","«Ngài làm nên khoảng không, phân rẽ nước ở dưới với nước ở trên.» (Sáng thế ký 1:7). Đến đây hết suy ra được: phải chọn chỗ vạch đường ranh.","Kéo để vạch đường ranh","Vạch ở đâu, và ai bảo phải vạch ở đó?","Bên vật lý: một vũ trụ lượng tử và hai con rùa. Bên toán: hai nút bấm và một con đường vô tận."],
   ["pendulum","«Phải có các vì sáng để làm dấu cho thì tiết, ngày và năm.» (Sáng thế ký 1:14). Có thứ để đếm nhịp thì mới bắt đầu đo được.","Cho các vì sáng chạy","Từ những gì đã chọn, điều gì kéo theo?","Có thứ chứng minh được, có thứ mới thử một phần, có thứ hóa ra sai."],
   ["eye","«Đức Chúa Trời thấy các việc Ngài đã làm thật rất tốt lành.» (Sáng thế ký 1:31). Đó là nhìn từ ngoài. Còn người ở bên trong?","Mở mắt người bên trong","Người bên trong nhìn thấy gì đầu tiên?","Họ chỉ thấy tầng trên cùng này, và ở đây phần lớn vẫn là đoán hoặc còn trống."]],
  obs:[
   ["turtle","Chuyện kể có người bảo Trái Đất nằm trên lưng một con rùa. Hỏi rùa đứng trên gì, họ đáp: trên một con rùa khác, cứ thế xuống mãi.","Chạm vào con rùa","Con rùa cuối cùng đứng trên gì?","Ở đáy có hai thứ bạn dùng trong mọi suy nghĩ, và không thể bước ra ngoài để kiểm."],
   ["sun","Sáng nào mặt trời cũng mọc. Bạn chắc chắn mai nó lại mọc, dù chưa ai nhìn thấy ngày mai.","Chạm vào mặt trời","Vì sao tôi tin mai trời lại sáng?","Phân biệt, nhớ, xâu chuỗi, tin vào sự lặp lại. Không ai chứng minh bốn việc này. Có chúng thì mới có chứng minh."],
-  ["rails","Hai đường ray song song không bao giờ gặp nhau. Suốt hai nghìn năm người ta tin Euclid về điều đó, cho đến khi có người thử chọn khác đi mà hình học vẫn đứng vững.","Chạm vào đường ray","Ai đã chọn như vậy?","Ở tầng này hết phép thử, chỉ còn lựa chọn. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong."],
+  ["rails","Hai đường ray song song không bao giờ gặp nhau. Suốt hai nghìn năm người ta tin Euclid về điều đó, cho đến khi có người thử chọn khác đi mà hình học vẫn đứng vững.","Kéo để vạch thêm một đường","Ai đã chọn như vậy?","Ở tầng này hết phép thử, chỉ còn lựa chọn. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong."],
   ["tower","Tương truyền Galileo thả hai quả cầu nặng nhẹ khác nhau từ tháp nghiêng Pisa. Ông không tranh luận. Ông thả.","Thả hai quả cầu","Ai đã thử, và thử được bao nhiêu lần?","Có thứ máy đã soát từng bước, có thứ mới thử một phần, có thứ đã sai."],
   ["apple","Một quả táo rơi. Chuyện kể Newton nhìn nó và hỏi một câu mà trước đó ai cũng cho là hiển nhiên.","Chạm vào quả táo","Vì sao nó rơi?","Câu hỏi lớn bắt đầu từ thứ ai cũng thấy. Ở tầng này phần lớn câu trả lời vẫn là đoán."]]
 };
@@ -534,13 +540,13 @@ const SAY_EN={
  god:[
   ["spark","“In the beginning was the Word.” (John 1:1). There is nothing yet, only a point of light waiting for a word.","Say: let there be light","Before any light, what had to be there?","A word to say it, and a beginning so that there is a before and an after. Nobody built these two."],
   ["coin","“God divided the light from the darkness.” (Genesis 1:4). The first act after light is to split one into two.","Divide light from dark","What does it take to know anything?","You have made no object yet. You have only allowed a few things: telling apart, remembering, chaining, trying again."],
-  ["split","“God made the firmament, and divided the waters under it from the waters above.” (Genesis 1:7). Reasoning runs out here: you must choose where to draw the line.","Draw the line","Where does the line go, and who says so?","On the physics side: a quantum universe and two turtles. On the maths side: two buttons and an endless road."],
+  ["split","“God made the firmament, and divided the waters under it from the waters above.” (Genesis 1:7). Reasoning runs out here: you must choose where to draw the line.","Drag to draw the line","Where does the line go, and who says so?","On the physics side: a quantum universe and two turtles. On the maths side: two buttons and an endless road."],
   ["pendulum","“Let there be lights… for signs, and for seasons, and for days, and years.” (Genesis 1:14). Measuring can only begin once something keeps the beat.","Set the lights moving","From what was chosen, what follows?","Some things can be proved, some are only partly tested, and some turn out wrong."],
   ["eye","“God saw every thing that he had made, and, behold, it was very good.” (Genesis 1:31). That is the view from outside. And from inside?","Open the eyes of those inside","What does someone inside see first?","They see only this top layer, and most of it is still a guess or still empty."]],
  obs:[
   ["turtle","The story goes that someone said the Earth rests on the back of a turtle. Asked what the turtle stands on, they answered: another turtle, and so on all the way down.","Touch the turtle","What does the last turtle stand on?","At the bottom are two things you use in every thought and cannot step outside to check."],
   ["sun","The sun has come up every morning. You are sure it will come up tomorrow, though nobody has seen tomorrow.","Touch the sun","Why do I trust that tomorrow will be light?","Telling apart, remembering, chaining, trusting repetition. Nobody proved these four. You need them before you can prove anything."],
-  ["rails","Two parallel rails never meet. For two thousand years people trusted Euclid on that, until someone chose otherwise and geometry still stood.","Touch the rails","Who chose it that way?","At this layer there are no more tests, only choices. A hatched tile is something you cannot read from inside."],
+  ["rails","Two parallel rails never meet. For two thousand years people trusted Euclid on that, until someone chose otherwise and geometry still stood.","Drag to draw one more line","Who chose it that way?","At this layer there are no more tests, only choices. A hatched tile is something you cannot read from inside."],
   ["tower","Legend has it that Galileo dropped a heavy ball and a light ball from the leaning tower of Pisa. He did not argue. He dropped them.","Drop the two balls","Who tested it, and how many times?","Some things a machine checked step by step, some are only partly tested, and some were wrong."],
   ["apple","An apple falls. The story goes that Newton watched it and asked something everyone before him had taken for granted.","Touch the apple","Why does it fall?","Big questions start from things everyone can see. At this layer most of the answers are still guesses."]]
 };
@@ -670,12 +676,30 @@ function marks(){
 }
 
 // ---------- scenes ----------
+// ---------- a trigger you draw: at the layer of choices the line goes wherever your hand puts it ----------
+const DRAW={split:"M8 60L112 60",rails:"M6 61L114 61"};
+function drawPad(b,icon,done){
+  b.classList.add("draw");const svg=b.querySelector("svg");
+  if(icon==="split")svg.querySelector('path[d="M8 60h104"]')?.remove();
+  const line=document.createElementNS("http://www.w3.org/2000/svg","path");line.setAttribute("class","drawn");svg.appendChild(line);
+  let pts=null,fin=false;
+  const at=e=>{const m=svg.getScreenCTM().inverse();return [e.clientX*m.a+e.clientY*m.c+m.e,e.clientX*m.b+e.clientY*m.d+m.f]};
+  const finish=()=>{fin=true;b.classList.add("done");setTimeout(done,REDUCED?0:520)};
+  svg.addEventListener("pointerdown",e=>{if(fin)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}pts=[at(e)];line.setAttribute("d","")});
+  svg.addEventListener("pointermove",e=>{if(!pts||fin)return;pts.push(at(e));line.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"))});
+  const up=e=>{if(!pts||fin)return;if(e.type==="pointerup"){pts.push(at(e));line.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"))}const a=pts[0],z=pts[pts.length-1];pts=null;
+    if(Math.hypot(z[0]-a[0],z[1]-a[1])>=60)finish();                 // long enough to be a line (the picture is 120 wide)
+    else{line.setAttribute("d","");b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}};
+  svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+  b.addEventListener("click",e=>{if(e.detail===0&&!fin){line.setAttribute("d",DRAW[icon]);finish()}});   // keyboard: Enter or Space draws it for you
+}
 function fillField(animate){
   const fld=$("#field"),L=st.L;fld.innerHTML="";
   if(!st.open.has(L)){                       // not opened yet: one object to touch
     const S=SAY[st.lang][st.role][L],b=document.createElement("button");b.className="thing";b.setAttribute("aria-label",S[2]);
     b.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[S[0]]}</svg><span class="hint">${S[2]}</span>`;
-    b.onclick=()=>{st.open.add(L);burst();scene(true)};
+    const go=()=>{st.open.add(L);burst();scene(true)};
+    if(DRAW[S[0]])drawPad(b,S[0],go);else b.onclick=go;
     fld.appendChild(b);return;
   }
   const rule=n=>n.k==="rule",split=N.some(n=>n.L===L&&rule(n));   // a rule built on the abilities sits below them, not beside them
