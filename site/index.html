@@ -91,6 +91,10 @@ body:not([data-mode="over"]) #over{display:none}
 .group{display:grid;gap:10px;align-content:start;min-width:0}
 .group>h3{font-family:var(--mono);font-size:12.5px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
 .nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.group.rule{margin-top:8px}
+.group.rule .nodes{grid-template-columns:minmax(0,440px)}
+.sub{grid-column:1/-1;margin-top:6px;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.sub+.node{max-width:440px}
 .hud-bot{display:grid;gap:12px;justify-items:center;text-align:center}
 #say{max-width:64ch;font-size:clamp(16px,1.6vw,19px);min-height:3.2em;display:grid;place-items:center;text-shadow:0 1px 12px #000,0 0 3px #000}
 #say b{display:block;font-family:var(--display);font-size:clamp(22px,2.6vw,32px);line-height:1.15;color:var(--accent);margin-bottom:4px}
@@ -325,7 +329,7 @@ const N=[
  {id:"a4",L:1,T:"root",s:"choice",t:"Thử lại thì ra gần như cũ",
   g:"Trong một phạm vi nhất định, làm lại cùng một việc cho kết quả đủ giống. Đây là một niềm tin có giới hạn, không phải luật của cả vũ trụ.",
   o:"Bạn tin rằng ngày mai thử lại sẽ giống hôm nay.",d:["a2"],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
- {id:"equiv",L:1,T:"root",s:"choice",t:"Không phân biệt được thì coi là một",
+ {id:"equiv",L:1,T:"root",k:"rule",s:"choice",t:"Không phân biệt được thì coi là một",
   g:"Hai thứ mà mọi phép thử bạn được phép làm đều cho kết quả như nhau thì với bạn là một. Có thêm dụng cụ, chúng có thể tách ra.",
   o:"Thế giới của bạn gồm những nhóm bạn không tách nổi. Thêm một dụng cụ, một nhóm có thể vỡ đôi.",d:["a1","a3","a4"],e:"cut-sim · dựng lại cấu trúc từ phép thử",u:G+"docs/operational-structural-reconstruction.md"},
 
@@ -547,7 +551,7 @@ const UI={
   god_tag:"Ở ngoài vũ trụ",god_h:"Người dựng",god_p:"«Phải có sự sáng.» Bạn bắt đầu từ chỗ chưa có gì và dựng dần lên. Bạn thấy cả những thứ người bên trong không bao giờ thấy, và rút thử được từng viên gạch.",
   obs_tag:"Ở trong vũ trụ",obs_h:"Người quan sát",obs_p:"Bạn bắt đầu từ một quả táo rơi. Mỗi lần chạm vào một vật là một câu hỏi, và mỗi câu hỏi đưa bạn xuống sâu thêm một tầng.",
   swap_god:"Đang ở ngoài · đổi vào trong",swap_obs:"Đang ở trong · đổi ra ngoài",other:"English",
-  over_btn:"Xem cả năm tầng",layer:"Tầng",veil:"Bạn không đọc được",g_phys:"Vật lý: vũ trụ",g_num:"Toán: con số",
+  over_btn:"Xem cả năm tầng",layer:"Tầng",veil:"Bạn không đọc được",g_phys:"Vật lý: vũ trụ",g_num:"Toán: con số",g_abil:"Bốn khả năng",g_rule:"Một quy ước, dựng trên các khả năng ở trên",
   pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",
   o_back:"Quay lại hành trình",o_restart:"Đi lại từ đầu",o_h1:"Cả năm tầng trong một màn",
   o_god:"Mặt đất ở trên, đáy ở dưới. Bấm một ô để xem nó dựa vào gì. Rút thử một viên gạch để xem những gì chông chênh theo.",
@@ -582,7 +586,7 @@ const UI={
   god_tag:"Outside the universe",god_h:"The builder",god_p:"“Let there be light.” You start with nothing and build upward. You see what nobody inside will ever see, and you can pull out any brick to test it.",
   obs_tag:"Inside the universe",obs_h:"The observer",obs_p:"You start with a falling apple. Every object you touch raises a question, and every question takes you one layer deeper.",
   swap_god:"You are outside · go inside",swap_obs:"You are inside · go outside",other:"Tiếng Việt",
-  over_btn:"See all five layers",layer:"Layer",veil:"You cannot read this",g_phys:"Physics: the universe",g_num:"Maths: numbers",
+  over_btn:"See all five layers",layer:"Layer",veil:"You cannot read this",g_phys:"Physics: the universe",g_num:"Maths: numbers",g_abil:"Four abilities",g_rule:"One rule, built on the abilities above",
   pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",
   o_back:"Back to the journey",o_restart:"Start over",o_h1:"All five layers on one screen",
   o_god:"The surface is at the top, bedrock at the bottom. Press a tile to see what it leans on. Pull out a brick to see what wobbles.",
@@ -674,14 +678,15 @@ function fillField(animate){
     b.onclick=()=>{st.open.add(L);burst();scene(true)};
     fld.appendChild(b);return;
   }
-  const groups=L<2?[["root",""]]:[["phys",tr("g_phys")],["num",tr("g_num")]];
+  const rule=n=>n.k==="rule",split=N.some(n=>n.L===L&&rule(n));   // a rule built on the abilities sits below them, not beside them
+  const groups=L<2?(split?[[n=>!rule(n),tr("g_abil")],[rule,tr("g_rule")]]:[[()=>true,""]]):[[n=>n.T==="phys",tr("g_phys")],[n=>n.T==="num",tr("g_num")]];
   const wrap=document.createElement("div");wrap.className="groups"+(L<2?"":" two");
   let i=0;
-  for(const [T,label] of groups){
-    const g=document.createElement("div");g.className="group";
+  for(const [F,label] of groups){
+    const g=document.createElement("div");g.className="group"+(F===rule?" rule":"");
     if(label)g.innerHTML=`<h3>${label}</h3>`;
     const box=document.createElement("div");box.className="nodes";
-    for(const n of N.filter(n=>n.L===L&&n.T===T))box.appendChild(nodeEl(n,animate?i++:undefined));
+    for(const n of N.filter(n=>n.L===L&&F(n)))box.appendChild(nodeEl(n,animate?i++:undefined));
     g.appendChild(box);wrap.appendChild(g);
   }
   fld.appendChild(wrap);
@@ -740,7 +745,9 @@ function buildMap(){
     row.innerHTML=`<div class="depth"><strong>${L}</strong><b>${lay(L,0)}</b>${lay(L,1)}</div>`;
     for(const T of L<2?["root"]:["phys","num"]){
       const c=document.createElement("div");c.className="cell "+T;
-      for(const n of N.filter(n=>n.L===L&&n.T===T))c.appendChild(nodeEl(n));
+      const ns=N.filter(n=>n.L===L&&n.T===T),rs=ns.filter(n=>n.k==="rule");
+      for(const n of ns.filter(n=>n.k!=="rule"))c.appendChild(nodeEl(n));
+      if(rs.length){const h=document.createElement("div");h.className="sub";h.textContent=tr("g_rule");c.appendChild(h);rs.forEach(n=>c.appendChild(nodeEl(n)))}
       row.appendChild(c);
     }
     map.appendChild(row);
