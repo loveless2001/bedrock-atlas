@@ -122,6 +122,27 @@ body.obs .node.veil{background:repeating-linear-gradient(45deg,transparent 0 5px
 body.obs .node.veil h3{color:var(--muted);filter:blur(.6px)}
 body.obs .node.veil .veiltag{display:block}
 .pop{animation:pop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*55ms)}
+.qs{margin:auto;width:100%;max-width:1080px;display:grid;gap:30px;align-content:center}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;align-items:start}
+.qa{display:grid;gap:26px;align-content:start;min-width:0}
+.ask{position:relative;text-align:left;background:rgba(19,26,34,.94);border:1.5px solid var(--line);border-radius:28px;padding:18px 20px;font:600 16px/1.38 var(--body);color:var(--ink);transition:border-color .2s,transform .2s}
+.ask::before,.ask::after{content:"";position:absolute;border-radius:50%;background:rgba(19,26,34,.94);border:1.5px solid var(--line);transition:border-color .2s}
+.ask::before{width:14px;height:14px;left:30px;bottom:-13px}
+.ask::after{width:8px;height:8px;left:21px;bottom:-24px}
+.ask:hover{transform:translateY(-2px)}
+.ask:hover,.ask:hover::before,.ask:hover::after,.ask[aria-expanded="true"],.ask[aria-expanded="true"]::before,.ask[aria-expanded="true"]::after{border-color:var(--accent)}
+.ans{margin-left:14px;background:rgba(240,122,180,.1);border:1px solid var(--accent);border-radius:4px 20px 20px 20px;padding:13px 16px;font-size:14.5px;line-height:1.5;animation:rise .35s ease-out}
+.ans .more{display:inline-block;margin-top:8px;border:0;background:none;padding:0;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.qfoot{text-align:center;min-height:44px}
+.qfoot p{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+.sum{max-width:820px;margin:0 auto;text-align:left;border-left:3px solid var(--accent);background:rgba(8,11,16,.72);border-radius:0 8px 8px 0;padding:12px 18px;animation:rise .4s ease-out}
+.sum p{font:400 16.5px/1.6 var(--body);letter-spacing:0;color:var(--ink)}
+.showmore{border:0;background:none;padding:0;font:600 15px var(--body);color:var(--accent);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.showmore:hover{color:var(--ink)}
+.allwrap{margin:auto;width:100%;max-width:1180px;display:grid;gap:12px;align-content:center}
+.toq{justify-self:start;border:0;background:none;padding:0;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.toq:hover{color:var(--accent)}
+@media (max-width:760px){.qrow{grid-template-columns:1fr;gap:30px}}
 @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.82)}to{opacity:1;transform:none}}
 .chip{--c:var(--muted);display:inline-flex;align-items:center;gap:7px;border:1px solid var(--c);color:var(--c);background:none;border-radius:4px;padding:0 7px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;white-space:nowrap;justify-self:start}
 .chip b{font-weight:500;color:var(--ink)}
@@ -558,7 +579,7 @@ const UI={
   obs_tag:"Ở trong vũ trụ",obs_h:"Người quan sát",obs_p:"Bạn bắt đầu từ một quả táo rơi. Mỗi lần chạm vào một vật là một câu hỏi, và mỗi câu hỏi đưa bạn xuống sâu thêm một tầng.",
   swap_god:"Đang ở ngoài · đổi vào trong",swap_obs:"Đang ở trong · đổi ra ngoài",other:"English",
   over_btn:"Xem cả năm tầng",layer:"Tầng",veil:"Bạn không đọc được",g_phys:"Vật lý: vũ trụ",g_num:"Toán: con số",g_abil:"Bốn khả năng",g_rule:"Một quy ước, dựng trên các khả năng ở trên",
-  pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",
+  pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",q_left:(k,n)=>`Chạm vào từng câu hỏi để nghe trả lời · ${k}/${n}`,q_show:n=>`Xem thêm: cả ${n} giả định của tầng này ›`,q_more:"Xem giả định này",q_back:"‹ Xem lại ba câu hỏi",
   o_back:"Quay lại hành trình",o_restart:"Đi lại từ đầu",o_h1:"Cả năm tầng trong một màn",
   o_god:"Mặt đất ở trên, đáy ở dưới. Bấm một ô để xem nó dựa vào gì. Rút thử một viên gạch để xem những gì chông chênh theo.",
   o_obs:"Mặt đất ở trên, đáy ở dưới. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong. Bấm một ô để xem nó dựa vào gì.",
@@ -593,7 +614,7 @@ const UI={
   obs_tag:"Inside the universe",obs_h:"The observer",obs_p:"You start with a falling apple. Every object you touch raises a question, and every question takes you one layer deeper.",
   swap_god:"You are outside · go inside",swap_obs:"You are inside · go outside",other:"Tiếng Việt",
   over_btn:"See all five layers",layer:"Layer",veil:"You cannot read this",g_phys:"Physics: the universe",g_num:"Maths: numbers",g_abil:"Four abilities",g_rule:"One rule, built on the abilities above",
-  pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",
+  pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",q_left:(k,n)=>`Touch each question to hear an answer · ${k}/${n}`,q_show:n=>`Show more: all ${n} assumptions at this layer ›`,q_more:"See this assumption",q_back:"‹ Back to the three questions",
   o_back:"Back to the journey",o_restart:"Start over",o_h1:"All five layers on one screen",
   o_god:"The surface is at the top, bedrock at the bottom. Press a tile to see what it leans on. Pull out a brick to see what wobbles.",
   o_obs:"The surface is at the top, bedrock at the bottom. A hatched tile is something you cannot read from inside. Press a tile to see what it leans on.",
@@ -643,7 +664,7 @@ const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const kids=id=>N.filter(n=>n.d.includes(id));
 const $=s=>document.querySelector(s);
 const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const st={mode:"intro",role:"god",lang:"vi",L:0,open:new Set(),removed:new Set(),filter:null,card:null,busy:false};
+const st={mode:"intro",role:"god",lang:"vi",L:0,open:new Set(),asked:{},shown:new Set(),removed:new Set(),filter:null,card:null,busy:false};
 try{if(localStorage.getItem("bdgd-lang")==="en")st.lang="en"}catch(e){}
 const order=()=>st.role==="god"?[0,1,2,3,4]:[4,3,2,1,0];
 // ----- words in the current language
@@ -693,6 +714,78 @@ function drawPad(b,icon,done){
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
   b.addEventListener("click",e=>{if(e.detail===0&&!fin){line.setAttribute("d",DRAW[icon]);finish()}});   // keyboard: Enter or Space draws it for you
 }
+// ---------- three questions per layer: curiosity first, the full list of assumptions only after ----------
+// each entry: question, short answer, the assumption it points at
+const QA={vi:{
+ 4:[["Vì sao thời gian chỉ chạy về một phía?","Chưa ai biết. Ý hay nhất ở đây: vì dấu vết mờ dần và ta quên. Đó mới là một phỏng đoán.","forget"],
+    ["Bạn và tôi cùng nhìn một quả táo. Có chắc ta thấy cùng một quả?","Ngày nào ta cũng coi là có. Vì sao lại thế thì mới có một phác thảo với rất nhiều chữ nếu.","inter"],
+    ["Phép cộng và phép nhân có biết gì về nhau không?","Đó là giả thuyết ABC. Chưa ai chứng minh, ở đây cũng không.","abc"]],
+ 3:[["Cây thước có đo được chính nó đang co lại không?","Ta từng nghĩ là không. Chạy mô phỏng thì thấy tín hiệu nhanh nhất vẫn để lộ một nửa độ lệch. Ý ban đầu đã sai.","rulernaive"],
+    ["Bấm mười lần trên một đường thẳng và trên một vòng tròn rất lớn. Bạn có biết mình đang ở đâu không?","Không. Vòng 61 điểm và đường vô tận cho cùng kết quả với mọi chuỗi tới mười lần bấm.","ring"],
+    ["Nếu được vặn lệch các số nguyên tố một chút, phép cộng nào còn đúng?","Không cách vặn nào sống sót. Máy đã soát: hoặc đọc đúng mọi số, hoặc đọc ra toàn 0.","classify"]],
+ 2:[["«Tôi» hết ở đâu và thế giới bắt đầu ở đâu?","Mô hình không nói. Muốn có người quan sát thì phải cắt vũ trụ làm hai, và chỗ cắt là do ta chọn.","cut"],
+    ["Cây thước của bạn làm bằng gì?","Bằng chính thứ nó đo. Không có cây thước nào mang từ ngoài vào.","observer"],
+    ["Số 1 từ đâu ra?","Ở đây ta chọn hai nút bấm, ba lần A bằng hai lần B. Số 1 hiện ra từ quan hệ giữa hai nút ấy, ở tầng trên.","twobtn"]],
+ 1:[["Cần ít nhất điều gì để nhận ra một thứ?","Phân biệt được hai thứ. Không cần thấy hết, chỉ cần biết cái này không phải cái kia.","a1"],
+    ["Vì sao bạn chắc mai mặt trời lại mọc?","Vì cho tới giờ thử lại vẫn ra gần như cũ. Đó là một niềm tin có giới hạn, không phải luật của vũ trụ.","a4"],
+    ["Hai thứ mà không phép thử nào tách nổi thì là hai hay một?","Với bạn là một. Có thêm dụng cụ, chúng có thể tách ra. Đây là quy ước ta đặt, không phải điều ta tìm thấy.","equiv"]],
+ 0:[["Có dùng lời để kiểm chính lời được không?","Không. Mọi tầng phía trên đều viết bằng lời, nên tầng này không kiểm được từ bên trong.","lang"],
+    ["Trước chữ «trước» là gì?","Muốn thử điều gì cũng phải làm việc này rồi mới tới việc kia. Cái trước-sau nhỏ xíu ấy có sẵn, không ai dựng ra.","order"],
+    ["Dưới tầng này còn gì nữa không?","Có thể còn. Bản đồ dừng ở đây vì muốn nói thêm thì lại phải dùng đúng hai thứ này.",null]]},
+en:{
+ 4:[["Why does time only run one way?","Nobody knows. The best idea here: traces fade and we forget. That is still a guess.","forget"],
+    ["You and I look at one apple. Are we sure we see the same one?","We assume so every day. Why it holds is only a sketch with a great many ifs.","inter"],
+    ["Do adding and multiplying know anything about each other?","That is the ABC conjecture. Nobody has proved it, and neither does this map.","abc"]],
+ 3:[["Can a ruler measure itself shrinking?","We thought it could not. The simulation showed the fastest signals still give away half the tilt. The first idea was wrong.","rulernaive"],
+    ["Press ten times on a straight line and on a very large ring. Can you tell which one you are on?","No. A ring of 61 points and an endless line agree on every sequence of up to ten presses.","ring"],
+    ["If you could nudge the prime numbers a little, which sums would survive?","No nudge survives. A machine checked it: either every number is read right, or everything reads as 0.","classify"]],
+ 2:[["Where do “I” end and where does the world begin?","The model does not say. To have an observer you must cut the universe in two, and you choose where.","cut"],
+    ["What is your ruler made of?","The same stuff it measures. No ruler is brought in from outside.","observer"],
+    ["Where does the number 1 come from?","Here we choose two buttons, where three presses of A equal two of B. The number 1 appears from that relation, one layer up.","twobtn"]],
+ 1:[["What is the least you need in order to notice anything?","Telling two things apart. You need not see everything, only that this is not that.","a1"],
+    ["Why are you sure the sun will rise tomorrow?","Because trying again has given nearly the same result so far. That is a limited trust, not a law of the universe.","a4"],
+    ["If no test can separate two things, are they two or one?","For you they are one. With a new instrument they may split. This is a rule we adopt, not something we found.","equiv"]],
+ 0:[["Can you use words to check words?","No. Every layer above is written in words, so this layer cannot be checked from inside.","lang"],
+    ["What came before “before”?","To test anything you do one thing and then another. That small before-and-after is already there. Nobody built it.","order"],
+    ["Is there anything under this layer?","Perhaps. The map stops here because saying more would need these same two things.",null]]}};
+// one short paragraph per layer that gathers the three answers; the full list of assumptions opens from its end
+const SUM={vi:{
+ 4:"Ở tầng mặt, thứ gì cũng có vẻ hiển nhiên: thời gian trôi về một phía, ai cũng thấy cùng một thế giới, cộng và nhân ăn khớp với nhau. Nhưng cả ba đều chưa ai giải thích xong. Phần lớn tầng này là phỏng đoán hoặc còn trống.",
+ 3:"Tầng này là nơi ý tưởng bị đem ra thử. Có ý sai ngay khi chạy mô phỏng, như cây thước tưởng che được hết độ lệch. Có điều thử ngắn thì không phân biệt nổi, như đường thẳng với vòng tròn lớn. Và có điều máy đã soát từng bước, như việc không thể vặn lệch các số nguyên tố mà phép cộng vẫn đúng.",
+ 2:"Đến tầng này thì hết suy ra được, chỉ còn chọn. Ta chọn chỗ cắt vũ trụ làm hai để có người quan sát, chấp nhận rằng thước của họ làm từ chính thế giới, và chọn hai nút bấm để từ đó số 1 hiện ra. Chọn khác đi thì mọi thứ phía trên đổi theo.",
+ 1:"Trước khi có bất cứ vật gì, người tìm hiểu cần vài khả năng: phân biệt, nhớ, xâu chuỗi, và tin rằng thử lại thì ra gần như cũ. Kèm theo là một quy ước: thứ gì không tách nổi thì coi là một. Không điều nào trong số này được chứng minh. Ta đặt chúng ra để bắt đầu.",
+ 0:"Dưới cùng là hai thứ phải có sẵn: một thứ tiếng để nói và lập luận, và cái trước-sau để việc này nối việc kia. Không kiểm được chúng, vì muốn kiểm thì lại phải dùng chính chúng. Bản đồ dừng ở đây."},
+en:{
+ 4:"At the surface everything looks obvious: time runs one way, everyone sees the same world, adding and multiplying fit together. Yet nobody has finished explaining any of the three. Most of this layer is a guess or still empty.",
+ 3:"This layer is where ideas get tested. Some fail as soon as the simulation runs, like the ruler that was supposed to hide all of the tilt. Some things a short test cannot tell apart, like a line and a very large ring. And some a machine has checked step by step, like the fact that you cannot nudge the primes and keep addition right.",
+ 2:"At this layer reasoning runs out and only choosing is left. We choose where to cut the universe in two so there can be an observer, accept that the observer's ruler is made of the world itself, and choose two buttons from which the number 1 appears. Choose differently and everything above changes.",
+ 1:"Before there is any object, whoever wants to find out needs a few abilities: telling apart, remembering, chaining, and trusting that trying again gives nearly the same result. One rule comes with them: what cannot be separated counts as one. None of this is proved. We set it down in order to begin.",
+ 0:"At the bottom are two things that must already be there: a language to speak and reason in, and a before-and-after so one step can follow another. They cannot be checked, because checking would use them. The map stops here."}};
+function askField(fld,L,animate){
+  const qs=QA[st.lang][L],got=st.asked[L]||(st.asked[L]=new Set());
+  const wrap=document.createElement("div");wrap.className="qs";
+  const row=document.createElement("div");row.className="qrow";
+  const foot=document.createElement("div");foot.className="qfoot";wrap.append(row,foot);
+  const total=N.filter(n=>n.L===L).length;
+  const footer=()=>{foot.innerHTML="";
+    if(got.size<qs.length){const p=document.createElement("p");p.textContent=tr("q_left")(got.size,qs.length);foot.appendChild(p)}
+    else{const d=document.createElement("div");d.className="sum";const p=document.createElement("p");p.textContent=SUM[st.lang][L]+" ";
+      const b=document.createElement("button");b.className="showmore";b.textContent=tr("q_show")(total);b.onclick=()=>{st.shown.add(L);scene(true)};
+      p.appendChild(b);d.appendChild(p);foot.appendChild(d);if(fresh&&!REDUCED)d.scrollIntoView({behavior:"smooth",block:"nearest"})}};
+  let fresh=false;
+  qs.forEach(([q,a,id],i)=>{
+    const box=document.createElement("div");box.className="qa";
+    const b=document.createElement("button");b.className="ask";b.textContent=q;b.setAttribute("aria-expanded",got.has(i));
+    if(animate){b.classList.add("pop");b.style.setProperty("--i",i*3)}
+    const ans=document.createElement("div");ans.className="ans";ans.hidden=!got.has(i);
+    const p=document.createElement("p");p.textContent=a;ans.appendChild(p);
+    if(id){const l=document.createElement("button");l.className="more";l.textContent=tr("q_more");l.onclick=()=>openCard(id);ans.appendChild(l)}
+    b.onclick=()=>{fresh=!got.has(i);got.add(i);ans.hidden=false;b.setAttribute("aria-expanded","true");if(fresh)footer()};
+    box.append(b,ans);row.appendChild(box);
+  });
+  footer();fld.appendChild(wrap);
+  if(animate)setTimeout(()=>wrap.querySelectorAll(".pop").forEach(e=>e.classList.remove("pop")),1600);
+}
 function fillField(animate){
   const fld=$("#field"),L=st.L;fld.innerHTML="";
   if(!st.open.has(L)){                       // not opened yet: one object to touch
@@ -702,6 +795,7 @@ function fillField(animate){
     if(DRAW[S[0]])drawPad(b,S[0],go);else b.onclick=go;
     fld.appendChild(b);return;
   }
+  if(!st.shown.has(L)){askField(fld,L,animate);return}
   const rule=n=>n.k==="rule",split=N.some(n=>n.L===L&&rule(n));   // a rule built on the abilities sits below them, not beside them
   const groups=L<2?(split?[[n=>!rule(n),tr("g_abil")],[rule,tr("g_rule")]]:[[()=>true,""]]):[[n=>n.T==="phys",tr("g_phys")],[n=>n.T==="num",tr("g_num")]];
   const wrap=document.createElement("div");wrap.className="groups"+(L<2?"":" two");
@@ -713,7 +807,9 @@ function fillField(animate){
     for(const n of N.filter(n=>n.L===L&&F(n)))box.appendChild(nodeEl(n,animate?i++:undefined));
     g.appendChild(box);wrap.appendChild(g);
   }
-  fld.appendChild(wrap);
+  const toq=document.createElement("button");toq.className="toq";toq.textContent=tr("q_back");toq.onclick=()=>{st.shown.delete(L);scene(false)};
+  const all=document.createElement("div");all.className="allwrap";all.append(toq,wrap);
+  fld.appendChild(all);
   // never leave a concept invisible if the animation is paused (background tab, throttled frame)
   if(animate)setTimeout(()=>wrap.querySelectorAll(".pop").forEach(e=>e.classList.remove("pop")),1600);
 }
@@ -796,7 +892,7 @@ function toOver(lab){
 }
 $("#to-over").onclick=()=>toOver();
 $("#o-back").onclick=()=>{st.mode="layer";scene(false)};
-$("#o-restart").onclick=()=>{st.open.clear();st.removed.clear();st.filter=null;st.mode="intro";scene(false);over()};
+$("#o-restart").onclick=()=>{st.open.clear();st.asked={};st.shown.clear();st.removed.clear();st.filter=null;st.mode="intro";scene(false);over()};
 
 // ---------- the card for one concept ----------
 const card=$("#card");
@@ -987,12 +1083,12 @@ function labs(){phase();btn();knob()}
 
 // ---------- boot (keeps a viewer's place across a republish) ----------
 function boot(s){
-  if(s&&s.role){st.role=s.role;st.mode=s.mode||"intro";st.L=s.L||0;st.open=new Set(s.open||[]);st.removed=new Set(s.removed||[]);if(s.lang)st.lang=s.lang}
+  if(s&&s.role){st.role=s.role;st.mode=s.mode||"intro";st.L=s.L||0;st.open=new Set(s.open||[]);st.shown=new Set(s.shown||[]);st.asked={};for(const k in s.asked||{})st.asked[k]=new Set(s.asked[k]);st.removed=new Set(s.removed||[]);if(s.lang)st.lang=s.lang}
   size();seed();applyLang();
   if(!REDUCED)frame();
   if(st.mode==="over")toOver();
 }
-window.claude?.hot?.snapshot?.(()=>({role:st.role,mode:st.mode,L:st.L,lang:st.lang,open:[...st.open],removed:[...st.removed]}));
+window.claude?.hot?.snapshot?.(()=>({role:st.role,mode:st.mode,L:st.L,lang:st.lang,open:[...st.open],shown:[...st.shown],asked:Object.fromEntries(Object.entries(st.asked).map(([k,v])=>[k,[...v]])),removed:[...st.removed]}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script>
 </body>
