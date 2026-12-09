@@ -70,6 +70,7 @@ body:not([data-mode="over"]) #over{display:none}
 #gauge button.seen{border-color:var(--muted);color:var(--ink)}
 #gauge button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 #field{flex:1;min-height:0;overflow:auto;display:flex;padding:6px clamp(0px,4vw,60px) 6px clamp(0px,5vw,70px);transition:opacity .42s ease,transform .42s ease}
+#field.tiles{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent);padding-bottom:30px}
 #field.out-up{opacity:0;transform:translateY(-70px)}
 #field.out-down{opacity:0;transform:translateY(70px)}
 #field.snap{transition:none}
@@ -117,6 +118,8 @@ body:not([data-mode="over"]) #over{display:none}
 
 /* concept node (scene and overview) */
 .node{--c:var(--muted);text-align:left;display:grid;gap:5px;background:rgba(19,26,34,.9);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:4px;padding:10px 12px;min-width:0;transition:opacity .25s,transform .25s,border-color .2s,box-shadow .2s}
+.node{align-content:start}
+.node>.chip{justify-self:start;align-self:start}
 .node h3{font:600 14.5px/1.3 var(--body);overflow-wrap:anywhere}
 .node:hover{border-color:var(--c);transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .node[data-s="gap"]{background:rgba(10,14,19,.55);border-style:dashed;border-left-style:solid}
@@ -140,7 +143,7 @@ body.obs .node.veil .veiltag{display:block}
 .ask::after{width:8px;height:8px;left:21px;bottom:-24px}
 .ask:hover{transform:translateY(-2px)}
 .ask:hover,.ask:hover::before,.ask:hover::after,.ask[aria-expanded="true"],.ask[aria-expanded="true"]::before,.ask[aria-expanded="true"]::after{border-color:var(--accent)}
-.ans{margin-left:14px;background:rgba(240,122,180,.1);border:1px solid var(--accent);border-radius:4px 20px 20px 20px;padding:13px 16px;font-size:14.5px;line-height:1.5;animation:rise .35s ease-out}
+.ans{margin-left:14px;background:linear-gradient(rgba(240,122,180,.11),rgba(240,122,180,.11)),rgba(11,15,21,.93);border:1px solid var(--accent);border-radius:4px 20px 20px 20px;padding:13px 16px;font-size:14.5px;line-height:1.5;animation:rise .35s ease-out}
 .ans .more{display:inline-block;margin-top:8px;border:0;background:none;padding:0;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .qfoot{text-align:center;min-height:44px}
 .qfoot p{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
@@ -348,7 +351,7 @@ const LAYERS=[
 const N=[
  {id:"lang",L:0,T:"root",s:"debt",t:"Một thứ tiếng để nói, một cách để lập luận",
   g:"Mọi tầng phía trên đều được viết bằng lời và nối với nhau bằng lý lẽ. Không thể dùng lời để kiểm chính lời.",
-  o:"Bạn nghĩ bằng chúng. Không có chỗ nào để bước ra ngoài mà xem lại.",d:[],e:"Giới hạn chung của mọi cuốn sổ như thế này"},
+  o:"Bạn nghĩ bằng chúng. Không có chỗ nào để bước ra ngoài mà xem lại.",d:[],e:"Giới hạn chung của mọi atlas như thế này"},
  {id:"order",L:0,T:"root",s:"debt",t:"Trước và sau",
   g:"Muốn thử một điều gì, phải làm việc này rồi mới tới việc kia. Cái trước-sau nhỏ xíu ấy đã có sẵn, không ai dựng ra nó.",
   o:"Bạn làm từng bước một. Bạn không chứng minh được là có bước, bạn chỉ dùng nó.",d:[],e:"cut-sim · lõi vận hành",u:G+"docs/operational-core.md"},
@@ -449,7 +452,7 @@ const N=[
   g:"Hoặc máy đọc đúng mọi số, hoặc nó đọc ra toàn 0. Không có kiểu thứ ba.",
   o:"Hoặc máy của bạn đọc đúng mọi số, hoặc nó đọc ra toàn 0.",d:["knobs"],e:"Bài tổng hợp · một cách đọc hay nhiều cách",u:TH+"#nghiem"},
  {id:"collapse",L:3,T:"num",s:"machine",t:"Không núm nào nhích được, dù chỉ một chút",
-  g:"Vặn nhẹ thôi cũng làm hỏng một phép cộng nào đó. Điều này suy ra từ ô bên dưới.",
+  g:"Vặn nhẹ thôi cũng làm hỏng một phép cộng nào đó. Điều này suy ra từ kết quả chỉ còn hai kiểu máy.",
   o:"Bạn thử nhích núm nào cũng làm hỏng một phép cộng.",d:["classify"],e:"Bài tổng hợp · một cách đọc hay nhiều cách",u:TH+"#nghiem"},
  {id:"cocycle",L:3,T:"num",s:"machine",t:"Cho phép lệch, nhưng ghi sổ lại",
   g:"Nếu ghi lại mỗi phép cộng lệch bao nhiêu, mỗi số nguyên tố còn đúng một độ tự do.",
@@ -463,9 +466,9 @@ const N=[
  {id:"net",L:3,T:"num",s:"paper",t:"Một vòng lẻ là đủ để khóa cả mạng",
   g:"Nối các núm với nhau bằng tổng và tích. Chỉ có ba khả năng: một cách đặt, hai cách, hoặc vô số cách.",
   o:"Đi quanh một vòng lẻ, núm đầu bị đòi vừa tăng vừa giảm. Chỉ còn một cách.",d:["knobs"],e:"Bài tổng hợp · mạng tổng và tích",u:TH+"#mang"},
- {id:"phase",L:3,T:"num",s:"machine",t:"Tám cách chuẩn bị: thấy 1 loại, rồi 5, rồi 8",
+ {id:"phase",L:3,T:"phys",s:"machine",t:"Tám cách chuẩn bị: thấy 1 loại, rồi 5, rồi 8",
   g:"Dụng cụ càng nhiều quyền thì tách được càng nhiều loại. Hai mô hình rất khác nhau vẫn cho ra cùng tám loại.",
-  o:"Bấm Thử tận tay để tự làm.",d:["equiv","qstate"],e:"cut-sim · chứng minh bằng máy",u:G+"formal/bend2-phase-access/README.md"},
+  o:"Với dụng cụ yếu nhất, cả tám cách trông như một. Được phép làm thêm thì chúng tách dần ra.",d:["equiv","qstate"],e:"cut-sim · chứng minh bằng máy",u:G+"formal/bend2-phase-access/README.md"},
 
  {id:"abc",L:4,T:"num",s:"conj",t:"Giả thuyết ABC",
   g:"Một câu hỏi nổi tiếng về việc phép cộng và phép nhân ăn khớp với nhau ra sao. Chưa ai chứng minh. Ở đây cũng không.",
@@ -473,7 +476,7 @@ const N=[
  {id:"sorry",L:4,T:"num",s:"gap",t:"41 câu hỏi lớn đã viết cho máy đọc, chưa câu nào có lời giải",
   g:"Máy hiểu câu hỏi. Chỗ dành cho lời giải vẫn để trống.",
   o:"Máy đọc hiểu một câu chưa có nghĩa là máy đã kiểm nó.",d:["abc"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
- {id:"mincert",L:4,T:"num",s:"inherit",t:"Bốn con số tưởng mới, hóa ra người khác vừa tìm",
+ {id:"mincert",L:3,T:"num",s:"inherit",t:"Bốn con số tưởng mới, hóa ra người khác vừa tìm",
   g:"Tính ra 2, 4, 108, 20 rồi mới biết hai tác giả khác đã có công thức chung từ tháng 10/2026.",
   o:"Bạn đi lại đúng con đường người khác vừa đi.",d:["knobs"],e:"Bài báo của Laniewski và Müller",u:"https://arxiv.org/abs/2610.26490"},
  {id:"field",L:4,T:"num",s:"gap",v:1,t:"Thế giới làm bằng loại số nào",
@@ -495,7 +498,7 @@ const SAY_VI={
  obs:[
   ["turtle","Chuyện kể có người bảo Trái Đất nằm trên lưng một con rùa. Hỏi rùa đứng trên gì, họ đáp: trên một con rùa khác, cứ thế xuống mãi.","Chạm vào con rùa","Con rùa cuối cùng đứng trên gì?","Ở đáy có hai thứ bạn dùng trong mọi suy nghĩ, và không thể bước ra ngoài để kiểm."],
   ["sun","Sáng nào mặt trời cũng mọc. Bạn chắc chắn mai nó lại mọc, dù chưa ai nhìn thấy ngày mai.","Chạm vào mặt trời","Vì sao tôi tin mai trời lại sáng?","Phân biệt, nhớ, xâu chuỗi, tin vào sự lặp lại. Không ai chứng minh bốn việc này. Có chúng thì mới có chứng minh."],
-  ["rails","Hai đường ray song song không bao giờ gặp nhau. Suốt hai nghìn năm người ta tin Euclid về điều đó, cho đến khi có người thử chọn khác đi mà hình học vẫn đứng vững.","Kéo để vạch thêm một đường","Ai đã chọn như vậy?","Ở tầng này hết phép thử, chỉ còn lựa chọn. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong."],
+  ["rails","Hai đường ray song song không bao giờ gặp nhau. Suốt hai nghìn năm người ta tin Euclid về điều đó, cho đến khi có người thử chọn khác đi mà hình học vẫn đứng vững.","Kéo để vạch thêm một đường","Ai đã chọn như vậy?","Ở tầng này hết phép thử, chỉ còn lựa chọn. Có những lựa chọn bạn không đọc được từ bên trong."],
   ["tower","Tương truyền Galileo thả hai quả cầu nặng nhẹ khác nhau từ tháp nghiêng Pisa. Ông không tranh luận. Ông thả.","Thả hai quả cầu","Ai đã thử, và thử được bao nhiêu lần?","Có thứ máy đã soát từng bước, có thứ mới thử một phần, có thứ đã sai."],
   ["apple","Một quả táo rơi. Chuyện kể Newton nhìn nó và hỏi một câu mà trước đó ai cũng cho là hiển nhiên.","Chạm vào quả táo","Vì sao nó rơi?","Câu hỏi lớn bắt đầu từ thứ ai cũng thấy. Ở tầng này phần lớn câu trả lời vẫn là đoán."]]
 };
@@ -521,7 +524,7 @@ const EN={
   ["The surface","Where we open our eyes and start asking."]
  ],
  n:{
-  lang:["A language to speak and a way to reason","Every layer above is written in words and held together by reasoning. You cannot use words to check words.","You think with them. There is nowhere to step outside and look back.","A limit of every ledger like this one"],
+  lang:["A language to speak and a way to reason","Every layer above is written in words and held together by reasoning. You cannot use words to check words.","You think with them. There is nowhere to step outside and look back.","A limit of every atlas like this one"],
   order:["Before and after","To test anything you must do one thing and then the next. That small before-and-after was already there. Nobody built it.","You work one step at a time. You cannot prove that steps exist. You just use them.","cut-sim · operational core"],
   a1:["Telling two things apart","There is at least one way to notice that this is not that. You do not need to see everything.","If you can see no difference, there is nothing for you to know.","cut-sim · operational core"],
   a2:["Remembering, so you can compare","Traces last long enough to be put side by side. Memory does not have to be perfect.","You keep yesterday's result to compare with today's.","cut-sim · operational core"],
@@ -553,12 +556,12 @@ const EN={
   fta:["Every number is built from primes in exactly one way","A result from antiquity. Everything above uses it without proving it again.","You can break any number into bricks that cannot be broken further.","Classical knowledge, used as given"],
   knobs:["A machine with one dial for every prime","A thought game: if you could turn the primes slightly off, which additions would still hold? This is a way of asking, not a fact about numbers.","You have a machine with many dials and want to know which ones really turn.","Summary · the dial machine"],
   classify:["Make the machine respect addition and only two machines remain","Either the machine reads every number correctly, or it reads everything as 0. There is no third kind.","Either your machine reads every number correctly, or it reads everything as 0.","Summary · one reading or many"],
-  collapse:["No dial can move, not even slightly","The gentlest turn breaks some addition. This follows from the tile below.","Whichever dial you nudge, some addition breaks.","Summary · one reading or many"],
+  collapse:["No dial can move, not even slightly","The gentlest turn breaks some addition. This follows from the result that only two machines remain.","Whichever dial you nudge, some addition breaks.","Summary · one reading or many"],
   cocycle:["Allow the drift, but keep a ledger","If you write down how far off each addition is, every prime keeps exactly one free setting.","Keep the ledger and you can read back how the machine drifted.","Summary · the ledger"],
   twins:["Two additions, identical up close, very different from afar","5+16=21 and 5+1024=1029 agree on every local measurement. Against the same yardstick, one is smaller and the other is larger.","With close-up instruments these two additions are one.","Summary · the counterexample pair"],
   far:["It looked locked, and then another setting turned up","Knowing the sum is 8 and the product is 15 leaves (3, 5) or (5, 3). It takes one more addition to tell them apart.","You thought it was locked, until a new addition showed there was another way to set the dials.","Summary · one reading or many"],
   net:["One odd loop is enough to lock a whole network","Link the dials by sums and products. Only three things can happen: one setting, two settings, or endlessly many.","Go around an odd loop and the first dial is told to rise and to fall at once. Only one setting is left.","Summary · sum and product networks"],
-  phase:["Eight preparations: you see 1 kind, then 5, then 8","The more your instrument is allowed to do, the more kinds you can separate. Two very different models still give the same eight kinds.","Press Try it yourself.","cut-sim · machine proof"],
+  phase:["Eight preparations: you see 1 kind, then 5, then 8","The more your instrument is allowed to do, the more kinds you can separate. Two very different models still give the same eight kinds.","With the weakest instrument all eight look like one to you. Allow it more and they come apart.","cut-sim · machine proof"],
   abc:["The ABC conjecture","A famous question about how addition and multiplication fit together. Nobody has proved it. Neither does this.","You can test one case at a time. You cannot test them all.","Summary · the ABC question"],
   sorry:["41 great questions written for a machine, none of them answered","The machine understands the question. The space for the answer is still blank.","A machine reading a statement is not a machine checking it.","Summary · the ABC question"],
   mincert:["Four numbers that looked new and had just been found by others","We computed 2, 4, 108, 20 and then learned that two other authors had a general formula in October 2026.","You walked a road someone else had just walked.","Paper by Laniewski and Müller"],
@@ -576,7 +579,7 @@ const SAY_EN={
  obs:[
   ["turtle","The story goes that someone said the Earth rests on the back of a turtle. Asked what the turtle stands on, they answered: another turtle, and so on all the way down.","Touch the turtle","What does the last turtle stand on?","At the bottom are two things you use in every thought and cannot step outside to check."],
   ["sun","The sun has come up every morning. You are sure it will come up tomorrow, though nobody has seen tomorrow.","Touch the sun","Why do I trust that tomorrow will be light?","Telling apart, remembering, chaining, trusting repetition. Nobody proved these four. You need them before you can prove anything."],
-  ["rails","Two parallel rails never meet. For two thousand years people trusted Euclid on that, until someone chose otherwise and geometry still stood.","Drag to draw one more line","Who chose it that way?","At this layer there are no more tests, only choices. A hatched tile is something you cannot read from inside."],
+  ["rails","Two parallel rails never meet. For two thousand years people trusted Euclid on that, until someone chose otherwise and geometry still stood.","Drag to draw one more line","Who chose it that way?","At this layer there are no more tests, only choices. Some of them you cannot read from inside."],
   ["tower","Legend has it that Galileo dropped a heavy ball and a light ball from the leaning tower of Pisa. He did not argue. He dropped them.","Drop the two balls","Who tested it, and how many times?","Some things a machine checked step by step, some are only partly tested, and some were wrong."],
   ["apple","An apple falls. The story goes that Newton watched it and asked something everyone before him had taken for granted.","Touch the apple","Why does it fall?","Big questions start from things everyone can see. At this layer most of the answers are still guesses."]]
 };
@@ -796,7 +799,7 @@ function askField(fld,L,animate){
   if(animate)setTimeout(()=>wrap.querySelectorAll(".pop").forEach(e=>e.classList.remove("pop")),1600);
 }
 function fillField(animate){
-  const fld=$("#field"),L=st.L;fld.innerHTML="";
+  const fld=$("#field"),L=st.L;fld.innerHTML="";fld.classList.toggle("tiles",st.open.has(L)&&st.shown.has(L));
   if(!st.open.has(L)){                       // not opened yet: one object to touch
     const S=SAY[st.lang][st.role][L],b=document.createElement("button");b.className="thing";b.setAttribute("aria-label",S[2]);
     b.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[S[0]]}</svg><span class="hint">${S[2]}</span>`;
@@ -987,7 +990,7 @@ function frame(){
   if(st.mode!=="over"&&W){
     const t=(performance.now()-T0)/1000,dt=Math.min(.3,t-last),R=Math.min(W,H)*.42,mx=W/2,my=H*.45;
     last=t;
-    const goal=st.mode==="intro"?6:st.role==="obs"&&st.L===4?5:st.L+(st.open.has(st.L)?1:0);   // the observer starts under the night sky, so the apple has ground to fall to
+    const goal=st.mode==="intro"?6:st.role==="obs"&&st.L===4?5:st.role==="obs"&&st.L===0?1:st.L+(st.open.has(st.L)?1:0);   // the observer starts under the night sky, so the apple has ground to fall to
     if(goal===6||shape>5.01){if(shape!==goal){shape=goal;flash=Math.max(flash,.5)}}
     else shape+=(goal-shape)*(REDUCED?1:1-Math.exp(-dt*2.3));
     const near=k=>Math.max(0,1-Math.abs(shape-k)),hole=near(4),sky=near(5),gal=near(3),dot=Math.max(0,1-shape);
