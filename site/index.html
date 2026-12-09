@@ -85,7 +85,16 @@ body:not([data-mode="over"]) #over{display:none}
 .thing:hover svg{stroke:var(--accent);transform:scale(1.07)}
 .thing .hint{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:var(--accent);border-radius:999px;padding:6px 16px;animation:beat 1.8s ease-in-out infinite}
 @keyframes beat{50%{box-shadow:0 0 0 9px rgba(240,122,180,0)}0%,100%{box-shadow:0 0 0 0 rgba(240,122,180,.55)}}
-.a-fall{animation:fall 2.4s ease-in infinite}@keyframes fall{0%{transform:translateY(-16px)}70%,100%{transform:translateY(10px)}}
+.a-fall{transform-box:view-box;transform-origin:72px 13px;animation:hang 2.6s ease-in-out infinite alternate}@keyframes hang{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.thing.falling .a-fall{transform-origin:60px 70px;animation:applefall 1s linear forwards}
+.thing.falling .hint{opacity:0;transition:opacity .2s}
+@keyframes applefall{
+  0%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.55,0,1,.45)}
+  56%{transform:translateY(var(--fall)) rotate(22deg);animation-timing-function:cubic-bezier(0,.6,.4,1)}
+  70%{transform:translateY(calc(var(--fall) - 15px)) rotate(29deg);animation-timing-function:cubic-bezier(.6,0,1,.4)}
+  84%{transform:translateY(var(--fall)) rotate(34deg);animation-timing-function:ease-out}
+  91%{transform:translateY(calc(var(--fall) - 4px)) rotate(36deg);animation-timing-function:ease-in}
+  100%{transform:translateY(var(--fall)) rotate(37deg)}}
 .a-drop{animation:drop 2s ease-in infinite}@keyframes drop{0%{transform:translateY(0)}80%,100%{transform:translateY(70px)}}
 .a-swing{transform-box:view-box;transform-origin:60px 14px;animation:swing 2.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
 .a-rise{animation:rise2 3.4s ease-in-out infinite alternate}@keyframes rise2{from{transform:translateY(16px)}to{transform:translateY(0)}}
@@ -656,7 +665,7 @@ const ICON={
  sun:'<path d="M6 92h108"/><g class="a-rise"><path d="M30 92a30 30 0 0 1 60 0"/><path d="M60 46V32M27 59l-10-10M93 59l10-10M14 80H2M118 80h-12"/></g>',
  rails:'<path d="M6 44h108M6 78h108"/><path d="M20 34v54M42 34v54M64 34v54M86 34v54M106 34v54" opacity=".45"/>',
  tower:'<g transform="rotate(7 50 106)"><rect x="34" y="22" width="30" height="84"/><path d="M34 43h30M34 64h30M34 85h30"/></g><path d="M12 106h96"/><circle class="ink a-drop" cx="88" cy="26" r="8"/><circle class="ink a-drop" cx="106" cy="26" r="4"/>',
- apple:'<g class="a-fall"><path d="M60 42c-14-12-36-4-36 20 0 22 16 40 26 40 5 0 6-3 10-3s5 3 10 3c10 0 26-18 26-40 0-24-22-32-36-20z"/><path d="M60 42c0-10 4-18 12-22"/><path class="ink" d="M63 31c8-9 18-7 21-5-4 9-15 11-21 5z"/></g>'
+ apple:'<path d="M14 9c22 7 50 8 92 3"/><path d="M34 12c-3 6-9 8-14 7M92 13c4 5 9 6 13 4" opacity=".55"/><g class="a-fall"><path d="M60 42c-14-12-36-4-36 20 0 22 16 40 26 40 5 0 6-3 10-3s5 3 10 3c10 0 26-18 26-40 0-24-22-32-36-20z"/><path d="M60 42c0-10 4-19 12-28"/><path class="ink" d="M63 31c8-9 18-7 21-5-4 9-15 11-21 5z"/></g>'
 };
 
 const LAB={phase:"lab-phase",field:"lab-phase",twobtn:"lab-btn",unit:"lab-btn",ring:"lab-btn",zaxis:"lab-btn",knobs:"lab-knob",collapse:"lab-knob",classify:"lab-knob"};
@@ -792,7 +801,13 @@ function fillField(animate){
     const S=SAY[st.lang][st.role][L],b=document.createElement("button");b.className="thing";b.setAttribute("aria-label",S[2]);
     b.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[S[0]]}</svg><span class="hint">${S[2]}</span>`;
     const go=()=>{st.open.add(L);burst();scene(true)};
-    if(DRAW[S[0]])drawPad(b,S[0],go);else b.onclick=go;
+    if(DRAW[S[0]])drawPad(b,S[0],go);
+    else if(S[0]==="apple"&&!REDUCED)b.onclick=()=>{                   // the apple really falls, down to the bottom of the scene, then the question opens
+      if(b.classList.contains("falling"))return;
+      const r=b.querySelector("svg").getBoundingClientRect(),k=r.width/120;
+      b.style.setProperty("--fall",Math.max(30,(fld.getBoundingClientRect().bottom-12-(r.top+102*k))/k)+"px");
+      b.classList.add("falling");setTimeout(go,1050)};
+    else b.onclick=go;
     fld.appendChild(b);return;
   }
   if(!st.shown.has(L)){askField(fld,L,animate);return}
@@ -972,7 +987,7 @@ function frame(){
   if(st.mode!=="over"&&W){
     const t=(performance.now()-T0)/1000,dt=Math.min(.3,t-last),R=Math.min(W,H)*.42,mx=W/2,my=H*.45;
     last=t;
-    const goal=st.mode==="intro"?6:st.L+(st.open.has(st.L)?1:0);
+    const goal=st.mode==="intro"?6:st.role==="obs"&&st.L===4?5:st.L+(st.open.has(st.L)?1:0);   // the observer starts under the night sky, so the apple has ground to fall to
     if(goal===6||shape>5.01){if(shape!==goal){shape=goal;flash=Math.max(flash,.5)}}
     else shape+=(goal-shape)*(REDUCED?1:1-Math.exp(-dt*2.3));
     const near=k=>Math.max(0,1-Math.abs(shape-k)),hole=near(4),sky=near(5),gal=near(3),dot=Math.max(0,1-shape);
