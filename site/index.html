@@ -249,7 +249,7 @@ footer p{max-width:86ch}
   <canvas id="fx" aria-hidden="true"></canvas>
 
   <section id="intro" class="pane">
-    <div class="toprow"><span class="mono" style="color:var(--muted)" data-t="eyebrow"></span><button class="btn ghost langbtn"></button></div>
+    <div class="toprow"><span class="mono" style="color:var(--muted)" data-t="eyebrow"></span><div class="row"><button class="btn ghost sndbtn"></button><button class="btn ghost langbtn"></button></div></div>
     <h1 data-t="h1"></h1>
     <p class="lede" data-t="lede"></p>
     <div class="choose">
@@ -262,7 +262,7 @@ footer p{max-width:86ch}
     <div class="hud-top">
       <button class="btn ghost" id="swap"></button>
       <div class="mono" id="where"></div>
-      <div class="row"><button class="btn ghost langbtn"></button><button class="btn ghost" id="to-over" data-t="over_btn"></button><button class="btn ghost" id="restart" data-t="o_restart"></button></div>
+      <div class="row"><button class="btn ghost sndbtn"></button><button class="btn ghost langbtn"></button><button class="btn ghost" id="to-over" data-t="over_btn"></button><button class="btn ghost" id="restart" data-t="o_restart"></button></div>
     </div>
     <ol id="gauge"></ol>
     <div id="field"></div>
@@ -276,7 +276,7 @@ footer p{max-width:86ch}
 <div id="over">
   <div class="wrap">
     <div class="ohead">
-      <div class="row"><button class="btn ghost" id="o-back" data-t="o_back"></button><button class="btn ghost" id="o-swap"></button><button class="btn ghost" id="o-restart" data-t="o_restart"></button><button class="btn ghost langbtn"></button></div>
+      <div class="row"><button class="btn ghost" id="o-back" data-t="o_back"></button><button class="btn ghost" id="o-swap"></button><button class="btn ghost" id="o-restart" data-t="o_restart"></button><button class="btn ghost sndbtn"></button><button class="btn ghost langbtn"></button></div>
       <h1 data-t="o_h1"></h1>
       <p id="o-note"></p>
       <div class="legend" id="legend"></div>
@@ -591,7 +591,7 @@ const UI={
   obs_tag:"Ở trong vũ trụ",obs_h:"Người quan sát",obs_p:"Bạn bắt đầu từ một quả táo rơi. Mỗi lần chạm vào một vật là một câu hỏi, và mỗi câu hỏi đưa bạn xuống sâu thêm một tầng.",
   swap_god:"Đang ở ngoài · đổi vào trong",swap_obs:"Đang ở trong · đổi ra ngoài",other:"English",
   over_btn:"Xem cả năm tầng",layer:"Tầng",veil:"Bạn không đọc được",g_phys:"Vật lý: vũ trụ",g_num:"Toán: con số",g_abil:"Bốn khả năng",g_rule:"Một quy ước, dựng trên các khả năng ở trên",
-  pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",q_left:(k,n)=>`Chạm vào từng câu hỏi để nghe trả lời · ${k}/${n}`,q_show:n=>`Xem thêm: cả ${n} giả định của tầng này ›`,q_more:"Xem giả định này",q_back:"‹ Xem lại ba câu hỏi",
+  pick_again:"Chọn lại vai",back_to:n=>`Về tầng ${n}`,up_to:n=>`Lên tầng ${n}`,down_to:n=>`Đào xuống tầng ${n}`,see_all:"Xem cả năm tầng",snd_on:"Âm thanh: bật",snd_off:"Âm thanh: tắt",q_left:(k,n)=>`Chạm vào từng câu hỏi để nghe trả lời · ${k}/${n}`,q_show:n=>`Xem thêm: cả ${n} giả định của tầng này ›`,q_more:"Xem giả định này",q_back:"‹ Xem lại ba câu hỏi",
   o_back:"Quay lại hành trình",o_restart:"Đi lại từ đầu",o_h1:"Cả năm tầng trong một màn",
   o_god:"Mặt đất ở trên, đáy ở dưới. Bấm một ô để xem nó dựa vào gì. Rút thử một viên gạch để xem những gì chông chênh theo.",
   o_obs:"Mặt đất ở trên, đáy ở dưới. Ô gạch chéo là thứ bạn không thể đọc được từ bên trong. Bấm một ô để xem nó dựa vào gì.",
@@ -626,7 +626,7 @@ const UI={
   obs_tag:"Inside the universe",obs_h:"The observer",obs_p:"You start with a falling apple. Every object you touch raises a question, and every question takes you one layer deeper.",
   swap_god:"You are outside · go inside",swap_obs:"You are inside · go outside",other:"Tiếng Việt",
   over_btn:"See all five layers",layer:"Layer",veil:"You cannot read this",g_phys:"Physics: the universe",g_num:"Maths: numbers",g_abil:"Four abilities",g_rule:"One rule, built on the abilities above",
-  pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",q_left:(k,n)=>`Touch each question to hear an answer · ${k}/${n}`,q_show:n=>`Show more: all ${n} assumptions at this layer ›`,q_more:"See this assumption",q_back:"‹ Back to the three questions",
+  pick_again:"Choose a role again",back_to:n=>`Back to layer ${n}`,up_to:n=>`Up to layer ${n}`,down_to:n=>`Dig down to layer ${n}`,see_all:"See all five layers",snd_on:"Sound: on",snd_off:"Sound: off",q_left:(k,n)=>`Touch each question to hear an answer · ${k}/${n}`,q_show:n=>`Show more: all ${n} assumptions at this layer ›`,q_more:"See this assumption",q_back:"‹ Back to the three questions",
   o_back:"Back to the journey",o_restart:"Start over",o_h1:"All five layers on one screen",
   o_god:"The surface is at the top, bedrock at the bottom. Press a tile to see what it leans on. Pull out a brick to see what wobbles.",
   o_obs:"The surface is at the top, bedrock at the bottom. A hatched tile is something you cannot read from inside. Press a tile to see what it leans on.",
@@ -686,11 +686,94 @@ const sName=s=>(en()?EN.status:STATUS)[s][0],sDesc=s=>(en()?EN.status:STATUS)[s]
 const lay=(L,i)=>(en()?EN.layers:LAYERS)[L][i];
 const nx=(n,f)=>en()?EN.n[n.id]["tgoe".indexOf(f)]:n[f];
 
+// ---------- sound: every note is synthesized in the page, nothing is downloaded ----------
+// a slow pad whose chord follows the layer, and a short sound for each thing you do
+const snd=(()=>{
+  let ac=null,out=null,wet=null,pad=null,padKey=null,on=true;
+  try{if(localStorage.getItem("bdgd-snd")==="off")on=false}catch(e){}
+  const hz=m=>440*2**((m-69)/12);
+  // bare fifth at bedrock, minor while we choose and test, major at the surface
+  const CH={intro:[38,45,50,53],over:[38,45,52,57],0:[26,38,45],1:[38,45,50,53],2:[34,41,46,50,53],3:[31,43,50,55,58],4:[38,50,57,62,66]};
+  function init(){
+    if(ac)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    ac=new AC();out=ac.createGain();out.gain.value=on?.9:0;
+    const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);
+    const len=ac.sampleRate*2.8|0,buf=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/ac.sampleRate*2.3)}
+    const cv=ac.createConvolver();cv.buffer=buf;wet=ac.createGain();wet.gain.value=.45;wet.connect(cv);cv.connect(out);
+    return true;
+  }
+  function route(n,pan){let x=n;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;n.connect(p);x=p}x.connect(out);x.connect(wet)}
+  function tone(m,t,dur,vol,pan){
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz(m);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);route(g,pan);o.start(t);o.stop(t+dur+.05);
+  }
+  function bell(m,dt=0,vol=.1,dur=1.4,pan=0){const t=ac.currentTime+dt;tone(m,t,dur,vol,pan);tone(m+12,t,dur*.5,vol*.25,pan);tone(m+19.02,t,dur*.25,vol*.12,pan)}
+  function noise(dt,dur,f0,f1,vol,q=1){
+    const t=ac.currentTime+dt,n=ac.sampleRate*dur|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const src=ac.createBufferSource();src.buffer=b;const f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);
+    src.connect(f);f.connect(g);route(g,0);src.start(t);
+  }
+  function boom(dt=0,f0=90,f1=36,vol=.5,dur=1.6){
+    const t=ac.currentTime+dt,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);
+  }
+  function setPad(key){
+    if(!ac||key===padKey)return;padKey=key;const t=ac.currentTime;
+    if(pad){const old=pad;old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,.9);setTimeout(()=>old.os.forEach(o=>{try{o.stop()}catch(e){}}),6000)}
+    const g=ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,t,1.2);
+    const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=key===4||key==="over"?1500:900;lp.connect(g);g.connect(out);g.connect(wet);
+    const os=[];
+    CH[key].forEach((m,i)=>{for(const det of [-5,6]){
+      const o=ac.createOscillator();o.type=i<2?"sine":"triangle";o.frequency.value=hz(m);o.detune.value=det;
+      const v=ac.createGain();v.gain.value=.03/(1+i*.25);
+      const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.07+.03*i;lg.gain.value=.012;l.connect(lg);lg.connect(v.gain);l.start();
+      o.connect(v);v.connect(lp);o.start();os.push(o,l)}});
+    pad={g,os};
+  }
+  const FX={
+    pick(){bell(74,0,.09);bell(81,.12,.07)},
+    light(L,role){
+      if(role==="god"&&L===0){noise(0,1.6,2000,9000,.12);boom(0,70,30,.65,2.6);[74,78,81,86,90,93].forEach((m,i)=>bell(m,.08*i,.1,2.4,i%2?.5:-.5))}
+      else{boom(0,80,45,.28,1.1);[0,4,7].forEach((d,i)=>bell(69+d+L,.09*i,.08,1.5,(i-1)*.4))}},
+    ask(i){bell(72+[0,3,7][i%3],0,.09,1.2,(i-1)*.5)},
+    sum(){bell(69,.35,.07);bell(74,.5,.07);bell(81,.65,.06,1.8)},
+    more(){[62,66,69,74,78].forEach((m,i)=>bell(m,.05*i,.055,.9))},
+    card(){bell(86,0,.045,.5)},
+    close(){bell(79,0,.035,.4)},
+    tick(){bell(84,0,.03,.3)},
+    whoosh(up){noise(0,.9,up?300:3000,up?3000:300,.09,1.2)},
+    pull(){boom(0,90,34,.5,2);[82,79,75,74,70,67].forEach((m,i)=>bell(m,.13*i,.07,.9,i%2?.5:-.5))},
+    put(){[67,70,74,79].forEach((m,i)=>bell(m,.09*i,.06,.9))},
+    fall(){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(180,t+.56);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.05);g.gain.linearRampToValueAtTime(0,t+.56);o.connect(g);route(g,0);o.start(t);o.stop(t+.6);
+      boom(.56,120,50,.45,.5);boom(.84,110,60,.18,.3)},
+    line(){noise(0,.35,900,5000,.08,3);bell(81,.25,.07)},
+    no(){boom(0,140,90,.16,.2)}
+  };
+  return {
+    get on(){return on},
+    play(name,...a){if(!on||!init())return;if(ac.state==="suspended")ac.resume();try{FX[name](...a)}catch(e){console.warn("sound",name,e.message)}},
+    scene(){if(on&&ac&&ac.state==="running")setPad(st.mode==="intro"?"intro":st.mode==="over"?"over":st.L)},
+    wake(){if(on&&init())ac.resume()},
+    hush(h){if(!ac)return;if(h)ac.suspend();else if(on)ac.resume()},
+    toggle(){on=!on;try{localStorage.setItem("bdgd-snd",on?"on":"off")}catch(e){}
+      if(on){if(init()){ac.resume();out.gain.setTargetAtTime(.9,ac.currentTime,.2)}}else if(ac)out.gain.setTargetAtTime(0,ac.currentTime,.12);return on}
+  };
+})();
+addEventListener("pointerdown",()=>snd.wake(),{once:true});          // browsers only allow sound after a first touch
+addEventListener("keydown",()=>snd.wake(),{once:true});
+document.addEventListener("visibilitychange",()=>snd.hush(document.hidden));
+setInterval(()=>snd.scene(),350);
+function sndLabel(){document.querySelectorAll(".sndbtn").forEach(b=>{b.textContent=tr(snd.on?"snd_on":"snd_off");b.setAttribute("aria-pressed",snd.on)})}
+document.querySelectorAll(".sndbtn").forEach(b=>b.onclick=()=>{snd.toggle();sndLabel();snd.play("tick")});
 function nodeEl(n,i){
   const b=document.createElement("button");b.className="node"+(n.v?" veil":"");b.dataset.id=n.id;b.dataset.s=n.s;
   if(i!==undefined){b.classList.add("pop");b.style.setProperty("--i",i)}
   b.innerHTML=`<span class="chip" data-s="${n.s}">${sName(n.s)}</span><h3>${nx(n,"t")}</h3><span class="veiltag">${tr("veil")}</span>`;
-  b.addEventListener("click",()=>openCard(n.id));
+  b.addEventListener("click",()=>{snd.play("card");openCard(n.id)});
   return b;
 }
 function fallen(){
@@ -717,12 +800,12 @@ function drawPad(b,icon,done){
   const line=document.createElementNS("http://www.w3.org/2000/svg","path");line.setAttribute("class","drawn");svg.appendChild(line);
   let pts=null,fin=false;
   const at=e=>{const m=svg.getScreenCTM().inverse();return [e.clientX*m.a+e.clientY*m.c+m.e,e.clientX*m.b+e.clientY*m.d+m.f]};
-  const finish=()=>{fin=true;b.classList.add("done");setTimeout(done,REDUCED?0:520)};
+  const finish=()=>{fin=true;snd.play("line");b.classList.add("done");setTimeout(done,REDUCED?0:520)};
   svg.addEventListener("pointerdown",e=>{if(fin)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}pts=[at(e)];line.setAttribute("d","")});
   svg.addEventListener("pointermove",e=>{if(!pts||fin)return;pts.push(at(e));line.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"))});
   const up=e=>{if(!pts||fin)return;if(e.type==="pointerup"){pts.push(at(e));line.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"))}const a=pts[0],z=pts[pts.length-1];pts=null;
     if(Math.hypot(z[0]-a[0],z[1]-a[1])>=60)finish();                 // long enough to be a line (the picture is 120 wide)
-    else{line.setAttribute("d","");b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}};
+    else{snd.play("no");line.setAttribute("d","");b.classList.remove("nudge");void b.offsetWidth;b.classList.add("nudge")}};
   svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
   b.addEventListener("click",e=>{if(e.detail===0&&!fin){line.setAttribute("d",DRAW[icon]);finish()}});   // keyboard: Enter or Space draws it for you
 }
@@ -782,8 +865,8 @@ function askField(fld,L,animate){
   const footer=()=>{foot.innerHTML="";
     if(got.size<qs.length){const p=document.createElement("p");p.textContent=tr("q_left")(got.size,qs.length);foot.appendChild(p)}
     else{const d=document.createElement("div");d.className="sum";const p=document.createElement("p");p.textContent=SUM[st.lang][L]+" ";
-      const b=document.createElement("button");b.className="showmore";b.textContent=tr("q_show")(total);b.onclick=()=>{st.shown.add(L);scene(true)};
-      p.appendChild(b);d.appendChild(p);foot.appendChild(d);if(fresh&&!REDUCED)d.scrollIntoView({behavior:"smooth",block:"nearest"})}};
+      const b=document.createElement("button");b.className="showmore";b.textContent=tr("q_show")(total);b.onclick=()=>{st.shown.add(L);snd.play("more");scene(true)};
+      p.appendChild(b);d.appendChild(p);foot.appendChild(d);if(fresh)snd.play("sum");if(fresh&&!REDUCED)d.scrollIntoView({behavior:"smooth",block:"nearest"})}};
   let fresh=false;
   qs.forEach(([q,a,id],i)=>{
     const box=document.createElement("div");box.className="qa";
@@ -791,8 +874,8 @@ function askField(fld,L,animate){
     if(animate){b.classList.add("pop");b.style.setProperty("--i",i*3)}
     const ans=document.createElement("div");ans.className="ans";ans.hidden=!got.has(i);
     const p=document.createElement("p");p.textContent=a;ans.appendChild(p);
-    if(id){const l=document.createElement("button");l.className="more";l.textContent=tr("q_more");l.onclick=()=>openCard(id);ans.appendChild(l)}
-    b.onclick=()=>{fresh=!got.has(i);got.add(i);ans.hidden=false;b.setAttribute("aria-expanded","true");if(fresh)footer()};
+    if(id){const l=document.createElement("button");l.className="more";l.textContent=tr("q_more");l.onclick=()=>{snd.play("card");openCard(id)};ans.appendChild(l)}
+    b.onclick=()=>{fresh=!got.has(i);got.add(i);ans.hidden=false;b.setAttribute("aria-expanded","true");if(fresh){snd.play("ask",i);footer()}};
     box.append(b,ans);row.appendChild(box);
   });
   footer();fld.appendChild(wrap);
@@ -803,13 +886,13 @@ function fillField(animate){
   if(!st.open.has(L)){                       // not opened yet: one object to touch
     const S=SAY[st.lang][st.role][L],b=document.createElement("button");b.className="thing";b.setAttribute("aria-label",S[2]);
     b.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true">${ICON[S[0]]}</svg><span class="hint">${S[2]}</span>`;
-    const go=()=>{st.open.add(L);burst();scene(true)};
+    const go=()=>{st.open.add(L);burst();snd.play("light",L,st.role);scene(true)};
     if(DRAW[S[0]])drawPad(b,S[0],go);
     else if(S[0]==="apple"&&!REDUCED)b.onclick=()=>{                   // the apple really falls, down to the bottom of the scene, then the question opens
       if(b.classList.contains("falling"))return;
       const r=b.querySelector("svg").getBoundingClientRect(),k=r.width/120;
       b.style.setProperty("--fall",Math.max(30,(fld.getBoundingClientRect().bottom-12-(r.top+102*k))/k)+"px");
-      b.classList.add("falling");setTimeout(go,1050)};
+      b.classList.add("falling");snd.play("fall");setTimeout(go,1050)};
     else b.onclick=go;
     fld.appendChild(b);return;
   }
@@ -856,19 +939,19 @@ function scene(animate){
 function travel(L,then){
   if(st.busy)return;
   if(L===st.L){then&&then();return}
-  const up=L>st.L,fld=$("#field");
+  const up=L>st.L,fld=$("#field");snd.play("whoosh",up);
   if(REDUCED){st.L=L;scene(false);then&&then();return}
   st.busy=true;warp=1;warpDir=up?1:-1;
   fld.className=up?"out-down":"out-up";          // we rise, so the layer we leave sinks
   setTimeout(()=>{
     st.L=L;scene(false);
-    fld.className="snap "+(up?"out-up":"out-down");void fld.offsetWidth;fld.className="";
+    fld.className="snap "+(up?"out-up":"out-down");void fld.offsetWidth;fld.className=st.open.has(st.L)&&st.shown.has(st.L)?"tiles":"";
     setTimeout(()=>{st.busy=false;then&&then()},440);
   },460);
 }
 $("#next").onclick=()=>{const o=order(),i=o.indexOf(st.L);i===4?toOver():travel(o[i+1])};
 $("#back").onclick=()=>{const o=order(),i=o.indexOf(st.L);if(i===0){st.mode="intro";scene(false)}else travel(o[i-1])};
-function start(role){st.role=role;st.mode="layer";st.L=order()[0];warp=1;warpDir=role==="god"?1:-1;scene(false);labs()}
+function start(role){snd.wake();snd.play("pick");st.role=role;st.mode="layer";st.L=order()[0];warp=1;warpDir=role==="god"?1:-1;scene(false);labs()}
 $("#pick-god").onclick=()=>start("god");
 $("#pick-obs").onclick=()=>start("obs");
 function swapRole(){st.role=st.role==="god"?"obs":"god";if(st.role==="obs")st.removed.clear();scene(false);over();labs()}
@@ -936,9 +1019,9 @@ function openCard(id){
   card.innerHTML=h;card.hidden=false;
   const on=(s,fn)=>{const e=card.querySelector(s);if(e)e.onclick=fn};
   on("#c-x",closeCard);
-  on("#c-pull",()=>{st.removed.add(id);marks();openCard(id)});
-  on("#c-put",()=>{st.removed.delete(id);marks();openCard(id)});
-  on("#c-all",()=>{st.removed.clear();marks();openCard(id)});
+  on("#c-pull",()=>{snd.play("pull");st.removed.add(id);marks();openCard(id)});
+  on("#c-put",()=>{snd.play("put");st.removed.delete(id);marks();openCard(id)});
+  on("#c-all",()=>{snd.play("put");st.removed.clear();marks();openCard(id)});
   on("#c-lab",()=>{closeCard();toOver(LAB[id])});
   card.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
     const t=byId[b.dataset.go];closeCard();
@@ -947,7 +1030,7 @@ function openCard(id){
   });
   card.querySelector("#c-x").focus();
 }
-function closeCard(){card.hidden=true;st.card=null}
+function closeCard(){if(!card.hidden)snd.play("close");card.hidden=true;st.card=null}
 card.addEventListener("click",e=>{if(e.target===card)closeCard()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden)closeCard()});
 
@@ -955,7 +1038,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden)closeCard()});
 function applyLang(){
   document.documentElement.lang=st.lang;document.title="Bedrock Atlas";
   document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=tr(e.dataset.t));
-  document.querySelectorAll(".langbtn").forEach(b=>b.textContent=tr("other"));
+  document.querySelectorAll(".langbtn").forEach(b=>b.textContent=tr("other"));sndLabel();
   [...$("#world").options].forEach((o,i)=>o.textContent=tr("b_w")[i]);
   buildMap();scene(false);over();labs();
   if(st.card)openCard(st.card);
