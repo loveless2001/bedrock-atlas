@@ -57,7 +57,7 @@ const S = { width: 1280, height: 720 };
     d.style.background = "rgba(6,9,14,.88)";
     const mk = (txt, css, fam) => { const e = document.createElement("div"); e.innerHTML = txt; e.style.cssText = css; e.style.fontFamily = fam; d.appendChild(e); };
     mk("FIVE LAYERS · 43 ASSUMPTIONS · TWO WAYS IN", "font-size:14px;font-weight:500;letter-spacing:.24em;color:#8fa0b8;margin-bottom:26px", m);
-    mk('The map of <span style="color:#f07ab4">assumptions</span>', "font-size:84px;font-weight:700;line-height:1.05;color:#eef2f8;letter-spacing:-.02em", f);
+    mk('Bedrock <span style="color:#f07ab4">Atlas</span>', "font-size:84px;font-weight:700;line-height:1.05;color:#eef2f8;letter-spacing:-.02em", f);
     mk("What does everything we know stand on?", "font-size:22px;color:#c9d3e2;margin-top:30px", f);
     [...document.body.children].forEach(c => { if (c.style.zIndex == "99999") c.style.opacity = 0; });
     document.body.appendChild(d);

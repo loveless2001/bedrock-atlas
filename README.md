@@ -1,8 +1,8 @@
-# assumption-map
+# Bedrock Atlas
 
 **What does everything we know stand on?**
 
-An interactive map of the assumptions underneath two things people usually take as solid: the physical world as an observer sees it, and the whole numbers. Every claim on the map carries a status: given, chosen, machine-checked, hand-checked, taken on trust, guess, or empty. Nothing here claims a new theorem. The point is to make the unstated parts visible so they can be examined.
+An interactive atlas of the assumptions underneath two things people usually take as solid: the physical world as an observer sees it, and the whole numbers. Every claim in the atlas carries a status: given, chosen, machine-checked, hand-checked, taken on trust, guess, or empty. Nothing here claims a new theorem. The point is to make the unstated parts visible so they can be examined.
 
 *Tiếng Việt ở cuối trang.*
 
@@ -15,7 +15,7 @@ An interactive map of the assumptions underneath two things people usually take 
 | `python/` | Small finite experiments and searches, with their saved output in `python/results/`. |
 | `tools/demo-video/` | The scripts that recorded the 30-second demo and synthesized its soundtrack. |
 
-The physics side of the map points to a separate repository, [cut-sim](https://github.com/loveless2001/cut-sim).
+The physics side of the atlas points to a separate repository, [cut-sim](https://github.com/loveless2001/cut-sim).
 
 ## The page
 
@@ -78,11 +78,11 @@ python python/experiment.py > out.json
 
 **Mọi thứ ta biết đứng trên thứ gì?**
 
-Đây là một bản đồ tương tác về những giả định nằm dưới hai thứ ta thường coi là chắc chắn: thế giới vật lý mà người quan sát thấy, và các số nguyên. Mỗi mệnh đề trên bản đồ đều có nhãn trạng thái: cho sẵn, tự chọn, máy đã kiểm, người đã kiểm, tin theo, phỏng đoán, hoặc còn trống. Repo này không tuyên bố định lý mới nào. Mục đích là làm lộ những phần ngầm định ra để ai cũng có thể xem xét.
+Đây là một atlas tương tác về những giả định nằm dưới hai thứ ta thường coi là chắc chắn: thế giới vật lý mà người quan sát thấy, và các số nguyên. Mỗi mệnh đề trong atlas đều có nhãn trạng thái: cho sẵn, tự chọn, máy đã kiểm, người đã kiểm, tin theo, phỏng đoán, hoặc còn trống. Repo này không tuyên bố định lý mới nào. Mục đích là làm lộ những phần ngầm định ra để ai cũng có thể xem xét.
 
 - `site/`: trang tương tác (`index.html`, hai ngôn ngữ) và bài tổng hợp về cấu trúc số nguyên.
 - `lean/`: các chứng minh Lean 4 + Mathlib đứng sau những ô "máy đã kiểm" ở phía số học.
 - `python/`: các phép thử hữu hạn và kết quả đã lưu.
 - `tools/demo-video/`: script quay video demo và tổng hợp nhạc nền.
 
-Phía vật lý của bản đồ dẫn sang repo [cut-sim](https://github.com/loveless2001/cut-sim).
+Phía vật lý của atlas dẫn sang repo [cut-sim](https://github.com/loveless2001/cut-sim).

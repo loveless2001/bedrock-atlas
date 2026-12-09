@@ -1,4 +1,4 @@
-name = "assumption-map"
+name = "bedrock-atlas"
 version = "0.1.0"
 defaultTargets = ["Proofs"]
 

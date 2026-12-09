@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bản đồ giả định</title>
-<meta name="claude:search" content="Hành trình tương tác song ngữ Việt và Anh qua các giả định nền của vật lý và của con số. Người xem chọn vai ở ngoài hay ở trong vũ trụ, đi qua năm tầng theo từng cảnh, chạm vào một vật như quả táo của Newton hay con rùa để một câu hỏi và các khái niệm hiện ra, bấm từng khái niệm để xem nó dựa vào gì, rồi xem cả năm tầng và chơi ba trò thử. Nền tối với một đám hạt tự xếp thành vụ nổ, thiên hà, hố đen và bầu trời sao. An interactive bilingual journey through the assumptions under physics and numbers; also called an assumption ledger or dependency map.">
+<title>Bedrock Atlas</title>
+<meta name="claude:search" content="Bedrock Atlas. Hành trình tương tác song ngữ Việt và Anh qua các giả định nền của vật lý và của con số. Người xem chọn vai ở ngoài hay ở trong vũ trụ, đi qua năm tầng theo từng cảnh, chạm vào một vật như quả táo của Newton hay con rùa để một câu hỏi và các khái niệm hiện ra, bấm từng khái niệm để xem nó dựa vào gì, rồi xem cả năm tầng và chơi ba trò thử. Nền tối với một đám hạt tự xếp thành vụ nổ, thiên hà, hố đen và bầu trời sao. An interactive bilingual journey through the assumptions under physics and numbers; also called an assumption ledger or dependency map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -573,7 +573,7 @@ const SAY_EN={
 };
 const UI={
  vi:{
-  eyebrow:"Mọi điều ta tin đều dựa vào một điều khác",h1:"Mọi thứ ta biết đứng trên <em>thứ gì?</em>",
+  eyebrow:"Bedrock Atlas · Mọi điều ta tin đều dựa vào một điều khác",h1:"Mọi thứ ta biết đứng trên <em>thứ gì?</em>",
   lede:"Quả táo rơi, mặt trời mọc, một cộng một bằng hai. Bên dưới mỗi điều hiển nhiên là năm tầng, và ở đáy là vài thứ chưa ai kiểm. Hãy chọn chỗ đứng của bạn.",
   god_tag:"Ở ngoài vũ trụ",god_h:"Người dựng",god_p:"«Phải có sự sáng.» Bạn bắt đầu từ chỗ chưa có gì và dựng dần lên. Bạn thấy cả những thứ người bên trong không bao giờ thấy, và rút thử được từng viên gạch.",
   obs_tag:"Ở trong vũ trụ",obs_h:"Người quan sát",obs_p:"Bạn bắt đầu từ một quả táo rơi. Mỗi lần chạm vào một vật là một câu hỏi, và mỗi câu hỏi đưa bạn xuống sâu thêm một tầng.",
@@ -608,7 +608,7 @@ const UI={
   k_s:n=>`Không còn hướng tự do nào, nhưng còn <b>${n} vị trí kẹt</b>.`,k_0:"Máy bị <b>khóa hẳn</b>. Chỉ còn cách đọc đúng."
  },
  en:{
-  eyebrow:"Everything we believe leans on something else",h1:"What does everything we know <em>stand on?</em>",
+  eyebrow:"Bedrock Atlas · Everything we believe leans on something else",h1:"What does everything we know <em>stand on?</em>",
   lede:"An apple falls, the sun comes up, one plus one is two. Under every obvious thing there are five layers, and at the bottom a few things nobody has checked. Choose where you stand.",
   god_tag:"Outside the universe",god_h:"The builder",god_p:"“Let there be light.” You start with nothing and build upward. You see what nobody inside will ever see, and you can pull out any brick to test it.",
   obs_tag:"Inside the universe",obs_h:"The observer",obs_p:"You start with a falling apple. Every object you touch raises a question, and every question takes you one layer deeper.",
@@ -664,8 +664,8 @@ const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 const kids=id=>N.filter(n=>n.d.includes(id));
 const $=s=>document.querySelector(s);
 const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const st={mode:"intro",role:"god",lang:"vi",L:0,open:new Set(),asked:{},shown:new Set(),removed:new Set(),filter:null,card:null,busy:false};
-try{if(localStorage.getItem("bdgd-lang")==="en")st.lang="en"}catch(e){}
+const st={mode:"intro",role:"god",lang:"en",L:0,open:new Set(),asked:{},shown:new Set(),removed:new Set(),filter:null,card:null,busy:false};
+try{const l=localStorage.getItem("bdgd-lang");if(l==="vi"||l==="en")st.lang=l}catch(e){}
 const order=()=>st.role==="god"?[0,1,2,3,4]:[4,3,2,1,0];
 // ----- words in the current language
 const en=()=>st.lang==="en";
@@ -731,11 +731,11 @@ const QA={vi:{
     ["Hai thứ mà không phép thử nào tách nổi thì là hai hay một?","Với bạn là một. Có thêm dụng cụ, chúng có thể tách ra. Đây là quy ước ta đặt, không phải điều ta tìm thấy.","equiv"]],
  0:[["Có dùng lời để kiểm chính lời được không?","Không. Mọi tầng phía trên đều viết bằng lời, nên tầng này không kiểm được từ bên trong.","lang"],
     ["Trước chữ «trước» là gì?","Muốn thử điều gì cũng phải làm việc này rồi mới tới việc kia. Cái trước-sau nhỏ xíu ấy có sẵn, không ai dựng ra.","order"],
-    ["Dưới tầng này còn gì nữa không?","Có thể còn. Bản đồ dừng ở đây vì muốn nói thêm thì lại phải dùng đúng hai thứ này.",null]]},
+    ["Dưới tầng này còn gì nữa không?","Có thể còn. Atlas dừng ở đây vì muốn nói thêm thì lại phải dùng đúng hai thứ này.",null]]},
 en:{
  4:[["Why does time only run one way?","Nobody knows. The best idea here: traces fade and we forget. That is still a guess.","forget"],
     ["You and I look at one apple. Are we sure we see the same one?","We assume so every day. Why it holds is only a sketch with a great many ifs.","inter"],
-    ["Do adding and multiplying know anything about each other?","That is the ABC conjecture. Nobody has proved it, and neither does this map.","abc"]],
+    ["Do adding and multiplying know anything about each other?","That is the ABC conjecture. Nobody has proved it, and neither does this atlas.","abc"]],
  3:[["Can a ruler measure itself shrinking?","We thought it could not. The simulation showed the fastest signals still give away half the tilt. The first idea was wrong.","rulernaive"],
     ["Press ten times on a straight line and on a very large ring. Can you tell which one you are on?","No. A ring of 61 points and an endless line agree on every sequence of up to ten presses.","ring"],
     ["If you could nudge the prime numbers a little, which sums would survive?","No nudge survives. A machine checked it: either every number is read right, or everything reads as 0.","classify"]],
@@ -747,20 +747,20 @@ en:{
     ["If no test can separate two things, are they two or one?","For you they are one. With a new instrument they may split. This is a rule we adopt, not something we found.","equiv"]],
  0:[["Can you use words to check words?","No. Every layer above is written in words, so this layer cannot be checked from inside.","lang"],
     ["What came before “before”?","To test anything you do one thing and then another. That small before-and-after is already there. Nobody built it.","order"],
-    ["Is there anything under this layer?","Perhaps. The map stops here because saying more would need these same two things.",null]]}};
+    ["Is there anything under this layer?","Perhaps. The atlas stops here because saying more would need these same two things.",null]]}};
 // one short paragraph per layer that gathers the three answers; the full list of assumptions opens from its end
 const SUM={vi:{
  4:"Ở tầng mặt, thứ gì cũng có vẻ hiển nhiên: thời gian trôi về một phía, ai cũng thấy cùng một thế giới, cộng và nhân ăn khớp với nhau. Nhưng cả ba đều chưa ai giải thích xong. Phần lớn tầng này là phỏng đoán hoặc còn trống.",
  3:"Tầng này là nơi ý tưởng bị đem ra thử. Có ý sai ngay khi chạy mô phỏng, như cây thước tưởng che được hết độ lệch. Có điều thử ngắn thì không phân biệt nổi, như đường thẳng với vòng tròn lớn. Và có điều máy đã soát từng bước, như việc không thể vặn lệch các số nguyên tố mà phép cộng vẫn đúng.",
  2:"Đến tầng này thì hết suy ra được, chỉ còn chọn. Ta chọn chỗ cắt vũ trụ làm hai để có người quan sát, chấp nhận rằng thước của họ làm từ chính thế giới, và chọn hai nút bấm để từ đó số 1 hiện ra. Chọn khác đi thì mọi thứ phía trên đổi theo.",
  1:"Trước khi có bất cứ vật gì, người tìm hiểu cần vài khả năng: phân biệt, nhớ, xâu chuỗi, và tin rằng thử lại thì ra gần như cũ. Kèm theo là một quy ước: thứ gì không tách nổi thì coi là một. Không điều nào trong số này được chứng minh. Ta đặt chúng ra để bắt đầu.",
- 0:"Dưới cùng là hai thứ phải có sẵn: một thứ tiếng để nói và lập luận, và cái trước-sau để việc này nối việc kia. Không kiểm được chúng, vì muốn kiểm thì lại phải dùng chính chúng. Bản đồ dừng ở đây."},
+ 0:"Dưới cùng là hai thứ phải có sẵn: một thứ tiếng để nói và lập luận, và cái trước-sau để việc này nối việc kia. Không kiểm được chúng, vì muốn kiểm thì lại phải dùng chính chúng. Atlas dừng ở đây."},
 en:{
  4:"At the surface everything looks obvious: time runs one way, everyone sees the same world, adding and multiplying fit together. Yet nobody has finished explaining any of the three. Most of this layer is a guess or still empty.",
  3:"This layer is where ideas get tested. Some fail as soon as the simulation runs, like the ruler that was supposed to hide all of the tilt. Some things a short test cannot tell apart, like a line and a very large ring. And some a machine has checked step by step, like the fact that you cannot nudge the primes and keep addition right.",
  2:"At this layer reasoning runs out and only choosing is left. We choose where to cut the universe in two so there can be an observer, accept that the observer's ruler is made of the world itself, and choose two buttons from which the number 1 appears. Choose differently and everything above changes.",
  1:"Before there is any object, whoever wants to find out needs a few abilities: telling apart, remembering, chaining, and trusting that trying again gives nearly the same result. One rule comes with them: what cannot be separated counts as one. None of this is proved. We set it down in order to begin.",
- 0:"At the bottom are two things that must already be there: a language to speak and reason in, and a before-and-after so one step can follow another. They cannot be checked, because checking would use them. The map stops here."}};
+ 0:"At the bottom are two things that must already be there: a language to speak and reason in, and a before-and-after so one step can follow another. They cannot be checked, because checking would use them. The atlas stops here."}};
 function askField(fld,L,animate){
   const qs=QA[st.lang][L],got=st.asked[L]||(st.asked[L]=new Set());
   const wrap=document.createElement("div");wrap.className="qs";
@@ -935,7 +935,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.hidden)closeCard()});
 
 // ---------- language ----------
 function applyLang(){
-  document.documentElement.lang=st.lang;document.title=st.lang==="en"?"The map of assumptions":"Bản đồ giả định";
+  document.documentElement.lang=st.lang;document.title="Bedrock Atlas";
   document.querySelectorAll("[data-t]").forEach(e=>e.innerHTML=tr(e.dataset.t));
   document.querySelectorAll(".langbtn").forEach(b=>b.textContent=tr("other"));
   [...$("#world").options].forEach((o,i)=>o.textContent=tr("b_w")[i]);
