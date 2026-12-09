@@ -259,7 +259,7 @@ footer p{max-width:86ch}
     <div class="hud-top">
       <button class="btn ghost" id="swap"></button>
       <div class="mono" id="where"></div>
-      <div class="row"><button class="btn ghost langbtn"></button><button class="btn ghost" id="to-over" data-t="over_btn"></button></div>
+      <div class="row"><button class="btn ghost langbtn"></button><button class="btn ghost" id="to-over" data-t="over_btn"></button><button class="btn ghost" id="restart" data-t="o_restart"></button></div>
     </div>
     <ol id="gauge"></ol>
     <div id="field"></div>
@@ -907,7 +907,7 @@ function toOver(lab){
 }
 $("#to-over").onclick=()=>toOver();
 $("#o-back").onclick=()=>{st.mode="layer";scene(false)};
-$("#o-restart").onclick=()=>{st.open.clear();st.asked={};st.shown.clear();st.removed.clear();st.filter=null;st.mode="intro";scene(false);over()};
+$("#restart").onclick=$("#o-restart").onclick=()=>{st.open.clear();st.asked={};st.shown.clear();st.removed.clear();st.filter=null;st.mode="intro";scene(false);over()};
 
 // ---------- the card for one concept ----------
 const card=$("#card");
