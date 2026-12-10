@@ -2,7 +2,7 @@
 
 **What does everything we know stand on?**
 
-An interactive atlas of the assumptions underneath two things people usually take as solid: the physical world as an observer sees it, and the whole numbers. Every claim in the atlas carries a status: given, chosen, machine-checked, hand-checked, taken on trust, guess, or empty. Nothing here claims a new theorem. The point is to make the unstated parts visible so they can be examined.
+An interactive atlas of the assumptions underneath two things people usually take as solid: the physical world as an observer sees it, and the whole numbers. Every claim in the atlas carries a status: given, chosen, machine-checked, hand-checked, taken on trust, partly tested, guess, empty, or wrong. Nothing here claims a new theorem. The point is to make the unstated parts visible so they can be examined.
 
 *Tiếng Việt ở cuối trang.*
 
@@ -37,20 +37,20 @@ lake build
 
 | File | Subject |
 | --- | --- |
-| `KnobClassification.lean` | Maps on the integers that respect both sums and products are classified by an idempotent, `e² = e`. |
+| `KnobClassification.lean` | Maps `ℕ → R` respecting products and primitive sums are classified on `n > 1` by an idempotent, `e² = e`. |
 | `Compatibility.lean` | Compatibility of arithmetic derivatives with sums; the collapse result. |
 | `Unification.lean` | The collapse result derived again from the classification, so the two are one statement. |
 | `Cocycle.lean` | The defect `F(a) + F(b) − F(a+b)` as a cocycle. |
 | `SumProductNetworks.lean` | Small networks of sum and product relations. |
 | `PositiveBranches.lean` | Positive solution branches. |
-| `HaiNut.lean` | The two-button model: `3A = 2B` forces a common unit step. |
+| `HaiNut.lean` | The two-button model: commuting invertible moves with `3A = 2B` (written `a³ = b²`) force a common unit step. |
 | `StepsAndScale.lean` | Steps and scale, core Lean only. |
 
 The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## The experiments
 
-Python 3.10 or later. Three scripts use only the standard library; the others need SymPy.
+Python 3.10 or later. Four scripts use only the standard library; the other three need SymPy.
 
 ```sh
 pip install -r python/requirements.txt
@@ -78,7 +78,7 @@ python python/experiment.py > out.json
 
 **Mọi thứ ta biết đứng trên thứ gì?**
 
-Đây là một atlas tương tác về những giả định nằm dưới hai thứ ta thường coi là chắc chắn: thế giới vật lý mà người quan sát thấy, và các số nguyên. Mỗi mệnh đề trong atlas đều có nhãn trạng thái: cho sẵn, tự chọn, máy đã kiểm, người đã kiểm, tin theo, phỏng đoán, hoặc còn trống. Repo này không tuyên bố định lý mới nào. Mục đích là làm lộ những phần ngầm định ra để ai cũng có thể xem xét.
+Đây là một atlas tương tác về những giả định nằm dưới hai thứ ta thường coi là chắc chắn: thế giới vật lý mà người quan sát thấy, và các số nguyên. Mỗi mệnh đề trong atlas đều có nhãn trạng thái: phải có sẵn, tự chọn, máy đã kiểm, người đã kiểm, tin người trước, mới thử một phần, đoán, còn trống, hoặc đã sai. Repo này không tuyên bố định lý mới nào. Mục đích là làm lộ những phần ngầm định ra để ai cũng có thể xem xét.
 
 - `site/`: trang tương tác (`index.html`, hai ngôn ngữ) và bài tổng hợp về cấu trúc số nguyên.
 - `lean/`: các chứng minh Lean 4 + Mathlib đứng sau những ô "máy đã kiểm" ở phía số học.
