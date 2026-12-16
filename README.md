@@ -24,7 +24,7 @@ Open `site/index.html` in a browser. You choose where to stand:
 - **Inside the universe (the observer):** start from a falling apple and dig down, one question per layer.
 - **Outside (the builder):** start from nothing and build upward, one layer at a time.
 
-There are five layers and 43 assumptions. In the overview you can pull one out and see what else comes loose. Three small labs at the bottom let you try the ideas by hand.
+There are five layers and 47 assumptions. In the overview you can pull one out and see what else comes loose. Three small labs at the bottom let you try the ideas by hand.
 
 ## The proofs
 

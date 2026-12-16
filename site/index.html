@@ -13,7 +13,7 @@
   color-scheme:dark;
   --paper:#0a0e13; --surface:#131a22; --ink:#e7edf0; --muted:#8a99a3; --line:#27333e; --accent:#f07ab4;
   --s-debt:#9aa8a1; --s-choice:#e0a941; --s-machine:#4fc48c; --s-paper:#93cf63; --s-inherit:#a999ea;
-  --s-checked:#6fa6f2; --s-conj:#f08a4b; --s-gap:#f2766d; --s-false:#e28f8f;
+  --s-checked:#6fa6f2; --s-conj:#f08a4b; --s-gap:#f2766d; --s-false:#e28f8f; --s-opaque:#45c4cf;
   --display:"Bricolage Grotesque","Be Vietnam Pro",system-ui,sans-serif;
   --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -161,7 +161,7 @@ button.chip[aria-pressed="true"]{background:var(--c);color:var(--paper)}
 button.chip[aria-pressed="true"] b{color:var(--paper)}
 [data-s="debt"]{--c:var(--s-debt)}[data-s="choice"]{--c:var(--s-choice)}[data-s="machine"]{--c:var(--s-machine)}
 [data-s="paper"]{--c:var(--s-paper)}[data-s="inherit"]{--c:var(--s-inherit)}[data-s="checked"]{--c:var(--s-checked)}
-[data-s="conj"]{--c:var(--s-conj)}[data-s="gap"]{--c:var(--s-gap)}[data-s="false"]{--c:var(--s-false)}
+[data-s="conj"]{--c:var(--s-conj)}[data-s="gap"]{--c:var(--s-gap)}[data-s="false"]{--c:var(--s-false)}[data-s="opaque"]{--c:var(--s-opaque)}
 
 /* card */
 #card{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(4,6,9,.72);backdrop-filter:blur(3px)}
@@ -334,6 +334,7 @@ const STATUS={
   paper:["NGƯỜI ĐÃ KIỂM","Có lập luận viết tay, máy chưa soát"],
   inherit:["TIN NGƯỜI TRƯỚC","Lấy từ sách vở, ở đây không kiểm lại"],
   checked:["MỚI THỬ MỘT PHẦN","Đúng với những lần đã thử, chưa chắc đúng mãi"],
+  opaque:["MÁY BẢO ĐÚNG","Có chứng minh máy đã nhận, chưa người nào đọc hết"],
   conj:["ĐOÁN","Nghe hợp lý, chưa ai chứng minh"],
   gap:["CÒN TRỐNG","Chưa có gì lấp chỗ này"],
   false:["ĐÃ SAI","Đã thử và thấy sai"]
@@ -468,12 +469,24 @@ const N=[
   g:"Dụng cụ càng nhiều quyền thì tách được càng nhiều loại. Hai mô hình rất khác nhau vẫn cho ra cùng tám loại.",
   o:"Với dụng cụ yếu nhất, cả tám cách trông như một. Được phép làm thêm thì chúng tách dần ra.",d:["equiv","qstate"],e:"cut-sim · chứng minh bằng máy",u:G+"formal/bend2-phase-access/README.md"},
 
- {id:"abc",L:4,T:"num",s:"conj",t:"Giả thuyết ABC",
-  g:"Một câu hỏi nổi tiếng về việc phép cộng và phép nhân ăn khớp với nhau ra sao. Chưa ai chứng minh. Ở đây cũng không.",
-  o:"Bạn thử được từng trường hợp. Bạn không thử được hết.",d:["fta","addmul"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
- {id:"sorry",L:4,T:"num",s:"gap",t:"41 giả thuyết lớn đã viết cho máy đọc, chưa câu nào có lời giải",
-  g:"Một kho tài liệu Lean chép lại 41 giả thuyết lớn (trong đó có ABC), nhưng cả 41 chỗ dành cho chứng minh đều để trống (sorry).",
-  o:"Máy đọc hiểu một câu hỏi chưa có nghĩa là máy đã kiểm chứng lời giải.",d:["abc"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
+ {id:"kernel",L:2,T:"num",s:"inherit",t:"Tin vào bộ kiểm",
+  g:"Nói máy đã kiểm là nói ta tin một chương trình kiểm nhỏ, một thư viện định nghĩa, và ba tiên đề mà nó nhận sẵn. Các ô xanh trong atlas này cũng dựa vào đúng chỗ đó.",
+  o:"Bạn không tự soát được 17 triệu dòng. Bạn chọn tin cái máy soát thay bạn.",d:["lang","a4"],e:"Lean · bộ kiểm chứng minh",u:"https://lean-lang.org/"},
+ {id:"statement",L:2,T:"num",s:"choice",t:"Câu máy kiểm có đúng là câu ta định hỏi?",
+  g:"Máy chỉ bảo đảm chứng minh khớp với câu đã viết cho nó. Câu đó có đúng là giả thuyết trong sách hay không thì vẫn phải có người đọc và gật đầu.",
+  o:"Dịch một câu hỏi sang tiếng của máy là một lần chọn. Không phép thử nào làm thay bạn.",d:["lang"],e:"Wikipedia · những gì đã được soát",u:"https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis"},
+ {id:"atg",L:3,T:"num",s:"inherit",t:"Cộng và nhân, tính bằng giá của một sợi dây",
+  g:"Một khung mới trong loạt bài của OpenAI (12/2026): đặt các đầu của một bảng số lên mặt phẳng. Một chỉ số dùng chung cho mấy điểm tốn ít nhất nửa chu vi đường bao quanh chúng cho mỗi bit, kể cả khi cho phép sai hai kiểu cùng lúc: nhỏ về độ lớn, hoặc chia hết cho một lũy thừa lớn của 2.",
+  o:"Ba điểm thành tam giác đều thì tốn 3/2, bạn tự đo được. Còn từ đó đi tới a + b = c thế nào thì nằm trong những bài chưa ai đọc xong.",d:["addmul","fta"],e:"OpenAI · arithmetic tensor geometry",u:"https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md"},
+ {id:"rh",L:4,T:"num",s:"opaque",t:"Giả thuyết Riemann: máy bảo đúng",
+  g:"Tháng 11/2026 một chứng minh viết cho máy được công bố, làm cùng một mô hình AI, dài khoảng 17 triệu dòng. Bên giữ bộ kiểm nói nó chạy qua và khớp với câu phát biểu. Chưa có bản nào cho người đọc được đăng tạp chí.",
+  o:"Suốt 160 năm người ta dùng nó như thể đã đúng. Giờ máy bảo đúng, và bạn vẫn chưa hiểu vì sao.",d:["kernel","statement","fta"],e:"Wikipedia · chứng minh của Alpöge",u:"https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis"},
+ {id:"abc",L:4,T:"num",s:"opaque",t:"Giả thuyết ABC",
+  g:"Một câu hỏi nổi tiếng về việc phép cộng và phép nhân ăn khớp với nhau ra sao. Tháng 12/2026 hai phòng thí nghiệm AI cùng báo đã có chứng minh do máy kiểm. Chưa người nào đọc hết, và atlas này không chứng minh nó.",
+  o:"Bạn thử được từng trường hợp, không thử được hết. Giờ có máy bảo là đúng hết, và bạn phải quyết định tin tới đâu.",d:["fta","addmul","kernel","statement"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
+ {id:"sorry",L:4,T:"num",s:"gap",t:"41 câu lớn đã viết cho máy đọc, chỗ chứng minh còn để trống",
+  g:"Ngày 7/12/2026 một nhà toán học đăng 41 tệp Lean (trong đó có ABC) chỉ gồm câu phát biểu. Cả 41 chỗ dành cho chứng minh đều để trống (sorry), kèm lời hứa lời giải sẽ đăng sau.",
+  o:"Máy đọc hiểu một câu hỏi chưa có nghĩa là máy đã kiểm chứng lời giải.",d:["abc","statement"],e:"Bài tổng hợp · câu hỏi về ABC",u:TH+"#goc"},
  {id:"mincert",L:3,T:"num",s:"inherit",t:"Bốn con số tưởng mới, hóa ra người khác vừa tìm",
   g:"Tính ra trọng số nhỏ nhất (2, 4, 108, 20) cho bốn bộ ba ABC rồi mới biết hai tác giả khác đã có công thức chung từ tháng 10/2026.",
   o:"Bạn đi lại đúng con đường người khác vừa đi.",d:["knobs"],e:"Bài báo của Laniewski và Müller",u:"https://arxiv.org/abs/2610.26490"},
@@ -510,6 +523,7 @@ const EN={
   paper:["HAND-CHECKED","There is a written argument; no machine has checked it"],
   inherit:["TAKEN ON TRUST","Borrowed from the books, not re-checked here"],
   checked:["PARTLY TESTED","True for the cases tried, maybe not for all"],
+  opaque:["MACHINE SAYS YES","A machine accepted a proof; no person has read it through"],
   conj:["GUESS","Sounds right; nobody has proved it"],
   gap:["EMPTY","Nothing fills this spot yet"],
   false:["WRONG","It was tested and it failed"]
@@ -560,8 +574,12 @@ const EN={
   far:["It looked locked, and then another setting turned up","Knowing the sum is 8 and the product is 15 leaves (3, 5) or (5, 3). It takes one more addition to tell them apart.","You thought it was locked, until a new addition showed there was another way to set the dials.","Summary · one reading or many"],
   net:["One odd loop is enough to lock a whole network","Link the dials by sums and products. Only three things can happen: one setting, two settings, or endlessly many.","Go around an odd loop and the first dial is told to rise and to fall at once. Only one setting is left.","Summary · sum and product networks"],
   phase:["Eight preparations: you see 1 kind, then 5, then 8","The more your instrument is allowed to do, the more kinds you can separate. Two very different models still give the same eight kinds.","With the weakest instrument all eight look like one to you. Allow it more and they come apart.","cut-sim · machine proof"],
-  abc:["The ABC conjecture","A famous question about how addition and multiplication fit together. Nobody has proved it. Neither does this.","You can test one case at a time. You cannot test them all.","Summary · the ABC question"],
-  sorry:["41 famous conjectures written for a machine, none answered","One Lean archive formalizes 41 major conjectures (including ABC), but every single proof slot is left blank with sorry.","A machine reading a statement is not a machine checking a proof.","Summary · the ABC question"],
+  kernel:["Trusting the checker","Saying a machine checked it means trusting one small checking program, a library of definitions, and three axioms it takes for granted. The green tiles in this atlas lean on the same thing.","You cannot go through 17 million lines yourself. You choose to trust the machine that does it for you.","Lean · the proof checker"],
+  statement:["Is the sentence the machine checked the one we meant to ask?","The machine only guarantees that the proof fits the sentence written for it. Whether that sentence is the conjecture in the books still takes a person to read it and nod.","Translating a question into the machine's language is a choice. No test makes it for you.","Wikipedia · what was checked"],
+  atg:["Adding and multiplying, priced as a length of wire","A new framework in OpenAI's papers (December 2026): put the ends of a table of numbers on a plane. An index shared by several points costs at least half the perimeter of the outline around them for every bit, even when two kinds of error are allowed at once: small in size, or divisible by a high power of 2.","Three points in an even triangle cost 3/2, and you can measure that yourself. How that leads to a + b = c sits in papers nobody has finished reading.","OpenAI · arithmetic tensor geometry"],
+  rh:["The Riemann hypothesis: a machine says yes","In November 2026 a proof written for a machine was released, made together with an AI model, about 17 million lines long. The keepers of the checker say it runs and matches the statement. No account a person can read has appeared in a journal.","For 160 years people used it as if it were true. Now a machine says it is, and you still do not know why.","Wikipedia · Alpöge's proof"],
+  abc:["The ABC conjecture","A famous question about how addition and multiplication fit together. In December 2026 two AI labs each announced a machine-checked proof. No person has read either through, and this atlas does not prove it.","You can test one case at a time, never all of them. Now a machine says all of them hold, and you have to decide how far to trust it.","Summary · the ABC question"],
+  sorry:["41 big statements written for a machine, the proofs left blank","On 7 December 2026 a mathematician posted 41 Lean files (ABC among them) holding statements only. Every proof slot is left blank with sorry, with a promise that the proofs will follow.","A machine reading a statement is not a machine checking a proof.","Summary · the ABC question"],
   mincert:["Four numbers that looked new and had just been found by others","We computed the smallest nonzero weights (2, 4, 108, 20) for four ABC triples, then learned two other authors had proved the general formula in October 2026.","You walked a road someone else had just walked.","Paper by Laniewski and Müller"],
   field:["What kind of number the world is made of","Fractions, roots, or a continuum? Each measurement gives one yes or no, so no finite pile of data can choose.","You can rule out one specific prediction. You cannot read off what kind of number the world is made of.","cut-sim · rebuilding structure from tests"],
   intrinsic:["What forces the world into a row of separate numbers","The open question of the whole journey. The two-button model answers one case.","You have tests and steps, but you do not yet know what rule forces the world into a row of separate numbers.","Summary · the open question"]
